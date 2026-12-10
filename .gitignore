@@ -1,0 +1,9 @@
+# Lean build output and Mathlib cache
+egyptlean/.lake/
+# Rust build artefacts
+fastdepth/*.exe
+fastdepth/*.pdb
+# too large for GitHub (261 MB): regenerate with  fastdepth.exe 10000000000 out_1e10.txt
+fastdepth/out_1e10.txt
+__pycache__/
+*.pyc

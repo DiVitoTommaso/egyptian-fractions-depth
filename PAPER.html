@@ -1,0 +1,612 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>The arithmetic of depth in Egyptian-fraction problems</title><style>body{font-family:Georgia,'Times New Roman',serif;max-width:820px;margin:40px auto;padding:0 24px;line-height:1.55;color:#111}
+h1{font-size:1.9em;margin-bottom:.1em} h2{font-size:1.35em;border-bottom:1px solid #ccc;padding-bottom:.2em;margin-top:1.6em} h3{font-size:1.1em}
+table{border-collapse:collapse;margin:1em 0;font-size:.92em} td,th{border:1px solid #bbb;padding:4px 9px} th{background:#f3f3f3}
+code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 3px} hr{border:none;border-top:1px solid #ddd}
+@media print{body{margin:0;max-width:none} h2{page-break-after:avoid} table{page-break-inside:avoid}}</style></head><body><h1>The arithmetic of depth in Egyptian-fraction problems</h1>
+<h2>An exact local criterion for the Erdős–Straus, Sierpiński and Schinzel problems, with machine-checked proofs</h2>
+<p><em>December 2026</em></p>
+<hr />
+<h3>Abstract</h3>
+<p>For integers k ≥ 4 and primes p we study the equation k/p = 1/x + 1/y + 1/z, which is the subject of three classical open problems: the Erdős–Straus conjecture (k = 4), Sierpiński's conjecture (k = 5) and Schinzel's conjecture (any fixed k, for all large p). We do not settle any of them. Instead we treat k as a variable and study the <strong>depth</strong> of p: how far past the smallest possible first denominator one must go before a representation appears.</p>
+<p>Our main result, Theorem 3.1, is an <strong>exact local criterion for depth 0</strong>. It is stated in terms of a finite, computable set of <em>configurations</em>, determined by the S-smooth part of (p + r)/k, where S is the set of primes dividing 2r. It has two consequences:</p>
+<ul>
+<li><strong>Unconditionally,</strong> it classifies the residue classes mod k in which every prime has depth 0 (Corollary 3.2).</li>
+<li><strong>Assuming Dickson's prime-pairs conjecture,</strong> every other class contains infinitely many primes of positive depth (Corollary 3.3). Unconditionally, this holds whenever the class admits an odd quadratic character (Theorem 4.3).</li>
+</ul>
+<p>For 22 values of k, including composite ones, the predicted and observed sets of hard classes agree exactly on all primes up to 10⁶ or 3·10⁵.</p>
+<p>For k = 4, 5, 7 (including the Erdős–Straus and Sierpiński cases) we prove more:
+* an <strong>exact description</strong> of the primes of positive depth (machine-checked for k = 4);
+* the <strong>order of magnitude</strong> #{p ≤ N : depth ≥ 1} ≍ N/(log N)^{3/2}, by combining Rav's criterion with Iwaniec's half-dimensional sieve.</p>
+<p>For every k, the same sieve removes Dickson's conjecture in every hard class that admits an odd quadratic character. This happens for 397 of the 840 hard classes with k ≤ 60, and for all of them when k ∈ {4, 5, 7, 9}.</p>
+<p>We also report three further results:</p>
+<ul>
+<li>The number of primes of positive depth up to X closely follows C_k · X/(log X)^{3/2}.</li>
+<li>After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are <strong>approximately independent</strong>. Without the conditioning they are correlated by a factor of up to 120.</li>
+<li>The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n &lt; 3·10⁴.</li>
+</ul>
+<p>Eight results are formally verified in Lean 4 with Mathlib: both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
+<hr />
+<h2>1. Introduction</h2>
+<p>For k ≥ 4 and n &gt; k, consider</p>
+<p align="center"><i>k</i>/<i>n</i> = 1/<i>x</i> + 1/<i>y</i> + 1/<i>z</i>, &nbsp;&nbsp; <i>x</i>, <i>y</i>, <i>z</i> ∈ ℤ<sub>&gt;0</sub>. &nbsp;&nbsp;&nbsp; (1)</p>
+
+<ul>
+<li><strong>Erdős–Straus (1948):</strong> (1) is solvable for k = 4 and every n ≥ 2.</li>
+<li><strong>Sierpiński (1956):</strong> the same for k = 5.</li>
+<li><strong>Schinzel:</strong> for every fixed k, (1) is solvable for all n ≥ N(k).</li>
+</ul>
+<p>A solution for n gives one for every multiple of n, so it suffices to treat primes n = p. Known results include:</p>
+<ul>
+<li><strong>Mordell:</strong> polynomial identities solve the Erdős–Straus equation for every n outside the six square classes 1, 121, 169, 289, 361, 529 (mod 840), and no polynomial identity can cover a square class.</li>
+<li><strong>Vaughan:</strong> the exceptions to each of these conjectures have density zero.</li>
+<li><strong>Elsholtz–Tao [ET]:</strong> sharp bounds on the number of solutions, including an average of about log³p over primes.</li>
+<li><strong>Computation:</strong> the Erdős–Straus conjecture has been checked up to 10¹⁷.</li>
+</ul>
+<p><strong>What is new here.</strong> We organize the problem around a single integer per prime, the depth, and we analyse depth 0 <em>exactly</em> for every k at once. The analysis uses Rav's criterion in both directions together with a "prime-shape" reduction. The criterion explains which residue classes are hard, and why. The remaining difficulty is then isolated in a density-zero set of size about X/(log X)^{3/2}. Inside that set, the Mordell obstruction appears as a correlation between depths, which disappears once the local quadratic data of p are fixed.</p>
+<h2>2. Depth and Rav's criterion</h2>
+<p><strong>Theorem 2.1 (Rav, 1966).</strong> Let gcd(a, b) = 1. Then a/b = 1/y + 1/z for some positive integers y, z if and only if b has divisors u, v with a | u + v.</p>
+<p><em>Proof.</em>
+* (⇐) Let m = (u + v)/a. Then a/b = 1/(bm/u) + 1/(bm/v).
+* (⇒) Write y = dy′ and z = dz′ with gcd(y′, z′) = 1. Clearing denominators gives a·d·y′z′ = b(y′ + z′). Since gcd(y′z′, y′ + z′) = 1, we get y′z′ | b; write b = y′z′t. Then a·d = t(y′ + z′). Because t | b and gcd(a, b) = 1, also gcd(a, t) = 1, so a | y′ + z′. Take u = y′ and v = z′. ∎</p>
+<p><em>Both directions are machine-checked (<code>rav_suff</code>, <code>rav_nec</code>).</em></p>
+<p><strong>Definition 2.2 (depth).</strong> For a prime p &gt; k, let x₀ = ⌊p/k⌋ + 1. The depth d_k(p) is the least t ≥ 0 such that k/p − 1/(x₀ + t) is a sum of two unit fractions.</p>
+<p>Since the smallest denominator of any solution lies in (p/k, 3p/k], (1) is solvable for p if and only if d_k(p) &lt; ∞, and searching t up to 2p/k + 1 is exhaustive.</p>
+<p>At depth 0, let r ∈ {1, …, k−1} be the residue with r ≡ −p (mod k), and set x = (p + r)/k. Then</p>
+<p align="center"><i>k</i>/<i>p</i> = 1/<i>x</i> + <i>r</i>/(<i>px</i>). &nbsp;&nbsp;&nbsp; (2)</p>
+
+<p><strong>Lemma 2.3 (bridge).</strong> If p + r = kx and two divisors u, v of px satisfy u + v = r·m for some positive integer m, then k/p = 1/x + 1/y + 1/z for some positive integers y, z. <em>Machine-checked: <code>three_of_rav</code>.</em></p>
+<h2>3. The exact criterion for depth 0</h2>
+<p>Fix k and a prime p &gt; 2k, with r and x as above. Let S be the set of primes dividing 2r, and write</p>
+<p align="center"><i>x</i> = <i>s</i>·<i>m</i>, &nbsp; <i>s</i> = ∏<sub><i>q</i>∈<i>S</i></sub> <i>q</i><sup><i>v<sub>q</sub></i>(<i>x</i>)</sup>, &nbsp; gcd(<i>m</i>, 2<i>r</i>) = 1; &nbsp;&nbsp; <i>g</i> = gcd(<i>r</i>, <i>s</i>), &nbsp; <i>a</i> = <i>r</i>/<i>g</i>, &nbsp; <i>b</i> = <i>p</i> · (<i>s</i>/<i>g</i>) · <i>m</i>.</p>
+
+<p>Then r/(px) = a/b in lowest terms. The <strong>configuration</strong> of p is the pair (s, m mod 2r); note that p ≡ k·s·m − r (mod 2r) is then determined. Define the <strong>prime-shape set</strong></p>
+<p align="center">𝒟 = { <i>d</i> · <i>p</i><sup><i>e</i></sup> · <i>m</i><sup><i>f</i></sup> mod <i>a</i> &nbsp;:&nbsp; <i>d</i> | <i>s</i>/<i>g</i>, &nbsp; <i>e</i>, <i>f</i> ∈ {0, 1} }.</p>
+
+<p>A configuration is <strong>failing</strong> if a &gt; 1 and no u, v ∈ 𝒟 satisfy u + v ≡ 0 (mod a).</p>
+<p><strong>Theorem 3.1 (shape criterion).</strong>
+1. If the configuration of p is not failing, then d_k(p) = 0.
+2. If the configuration of p is failing and m is 1 or a prime, then d_k(p) ≥ 1.</p>
+<p><em>Proof.</em> Every divisor of b has the form d·p^e·t with d | s/g and t | m. Here p does not divide x, because x &lt; p, and m is coprime to s. The divisors of m always include 1 and m, so the residues mod a of the divisors of b contain 𝒟. Part (1) then follows from Rav's criterion, direction (⇐). If m is 1 or prime, the divisor residues are <em>exactly</em> 𝒟, and part (2) follows from direction (⇒), which applies because gcd(a, b) = 1. ∎</p>
+<p>Only finitely many configurations matter. The exponent of each q ∈ S can be capped, because powers of q mod a are eventually periodic, and m only matters through its class mod 2r.</p>
+<p><strong>Corollary 3.2 (unconditional classification of easy classes).</strong> If no configuration with r ≡ −c (mod k) is failing, then <strong>every</strong> prime p ≡ c (mod k) with p &gt; 2k has depth 0.</p>
+<p><strong>Corollary 3.3 (hard classes, assuming Dickson).</strong> Suppose the configuration (s, m₀) is failing. Assume Dickson's conjecture for the pair of linear forms (m, k·s·m − r), with m ≡ m₀ (mod 2r) and v_q(m) = 0 for q ∈ S. Then infinitely many primes in the class have positive depth.
+<em>Proof.</em> The pair is admissible. For a prime ℓ ∤ 2r, at most two residues of m mod ℓ are excluded, so one remains, and the case ℓ | k is automatic. Now apply Theorem 3.1(2). ∎</p>
+<p><strong>Corollary 3.4 (k = 5 and k = 7).</strong> For k ∈ {5, 7}, every prime p &gt; k with p ≢ 1 (mod k) has depth 0. <em>Machine-checked: <code>five_div_prime</code>, <code>seven_div_prime</code>.</em></p>
+<p>For example, for k = 7 and r = 5, the number x is even and x ≡ 3p (mod 5). The pairs (1, p), (2, p), (1, 2p) and (2, x) sum to 0 mod 5 when p ≡ 4, 3, 2, 1 (mod 5) respectively.</p>
+<h3>3.1 Test against the data</h3>
+<p><code>predictor.py</code> lists the failing configurations for each k. It then compares them with every prime of positive depth found by brute force: primes p &lt; 10⁶ for k ≤ 13, and p &lt; 3·10⁵ otherwise.</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>hard classes predicted by Theorem 3.1</th>
+<th>hard classes observed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4, 5, 6, 7</td>
+<td>{1}</td>
+<td>{1}</td>
+</tr>
+<tr>
+<td>8</td>
+<td>{1, 3}</td>
+<td>{1, 3}</td>
+</tr>
+<tr>
+<td>9</td>
+<td>{1, 2, 5}</td>
+<td>{1, 2, 5}</td>
+</tr>
+<tr>
+<td>10</td>
+<td>{1, 3, 7}</td>
+<td>{1, 3, 7}</td>
+</tr>
+<tr>
+<td>11</td>
+<td>{1, 3, 4}</td>
+<td>{1, 3, 4}</td>
+</tr>
+<tr>
+<td>12</td>
+<td>{1, 5, 7}</td>
+<td>{1, 5, 7}</td>
+</tr>
+<tr>
+<td>13</td>
+<td>{1, 2, 3, 5, 7, 8, 9}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>14</td>
+<td>{1, 3, 5}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>15</td>
+<td>{1, 2, 4, 8}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>16</td>
+<td>{1, 3, 5, 7, 9, 11, 13}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>17</td>
+<td>{1, 2, 3, 4, 5, 6, 7, 9, 13}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>18</td>
+<td>{1, 5, 7, 11, 13}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>19</td>
+<td>{1, 2, 3, 4, 5, 7, 10, 11, 13}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>20</td>
+<td>{1, 3, 7, 9, 11}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>21</td>
+<td>{1, 2, 5, 8, 11, 13, 17}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>22</td>
+<td>{1, 3, 5, 7, 9, 13, 15, 17, 19}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>23</td>
+<td>all classes except {11, 15, 17, 19, 20, 21, 22}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>24</td>
+<td>{1, 5, 7, 11, 13, 17}</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>30</td>
+<td>{1, 7, 11, 13, 17, 19, 23}</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Across all positive-depth primes there are <strong>no violations</strong> of Theorem 3.1(1).</li>
+<li>For six failing configurations that were absent from the data (s ∈ {32, 64}, k ∈ {17, 23}), a direct search found prime pairs, for example k = 17, s = 64, m = 619, p = 673 457. Brute force confirms positive depth (1 to 3) in every case.</li>
+</ul>
+<h2>4. The exceptional set at depth 0 for k = 4, 5, 7: exact description and order of magnitude</h2>
+<h3>4.1 Exact characterization</h3>
+<p><strong>Proposition 4.1.</strong> Let p &gt; 2k be prime.</p>
+<ul>
+<li><strong>k = 4 (Erdős–Straus):</strong> d₄(p) ≥ 1 if and only if p ≡ 1 (mod 12) and every prime factor of (p + 3)/4 is ≡ 1 (mod 3). This forces (p + 3)/4 to be odd, so in fact p ≡ 1 (mod 24).</li>
+<li><strong>k = 5 (Sierpiński):</strong> d₅(p) ≥ 1 if and only if p ≡ 1 (mod 20) and every prime factor of (p + 4)/5 is ≡ 1 (mod 4).</li>
+<li><strong>k = 7:</strong> d₇(p) ≥ 1 if and only if p ≡ 1 (mod 42) and every prime factor of (p + 6)/7 is ≡ 1 (mod 3).</li>
+</ul>
+<p><em>Proof for k = 4.</em> If p ≡ 3 (mod 4), then r = 1 and depth 0 is immediate. So let p ≡ 1 (mod 4), r = 3 and x = (p + 3)/4, so that 4/p = 1/x + 3/(px).
+* If 3 | x, take u = v = 3 in Rav's criterion.
+* If p ≡ 2 (mod 3), take u = 1, v = p.
+* If some prime q ≡ 2 (mod 3) divides x, take u = 1, v = q.</p>
+<p>In each case depth 0 succeeds. Conversely, suppose p ≡ 1 (mod 3) and every prime factor of x is ≡ 1 (mod 3). Then gcd(3, px) = 1 and every divisor of px is ≡ 1 (mod 3). So no two divisors sum to 0 mod 3, and by Rav's criterion (⇒) depth 0 fails. The cases k = 5 and k = 7 are identical, using −1 ≡ 3 (mod 4) and −1 ≡ 5 (mod 6) respectively. ∎</p>
+<p><em>The case k = 4 is machine-checked in both directions (<code>erdos_straus_depth0</code>).</em> Proposition 4.1 also agrees with the brute-force depths of all 78 494 primes below 10⁶, for each of k = 4, 5, 7, with <strong>0 mismatches</strong>.</p>
+<h3>4.2 Order of magnitude</h3>
+<p><strong>Theorem 4.2.</strong> For k ∈ {4, 5, 7},</p>
+<p align="center"><i>E<sub>k</sub></i>(<i>N</i>) := #{ <i>p</i> ≤ <i>N</i> : <i>d<sub>k</sub></i>(<i>p</i>) ≥ 1 } &nbsp;≍&nbsp; <i>N</i> / (log <i>N</i>)<sup>3/2</sup>.</p>
+
+<p>The data in §4.3 are consistent with an asymptotic E_k(N) ~ C_k N/(log N)^{3/2}.</p>
+<p>We write the proof for k = 4. Put χ = χ₋₃ (the nontrivial character mod 3), and call a prime q <strong>bad</strong> if χ(q) = −1, i.e. q ≡ 2 (mod 3), including q = 2.</p>
+<p><em>Upper bound.</em> By Proposition 4.1, E₄(N) is at most the number of n ≤ N/4 such that 4n − 3 is prime and n has no bad prime factor. Apply Selberg's upper-bound sieve to the values n(4n − 3), sifting by primes up to N^{1/10}. A bad prime q excludes 2 residue classes of n (n ≡ 0 and 4n ≡ 3), and a good prime excludes 1 (4n ≡ 3). Since bad and good primes each have relative density 1/2, the sieve dimension is κ = 2·(1/2) + 1·(1/2) = 3/2, which gives E₄(N) ≪ N/(log N)^{3/2}.</p>
+<p><em>Lower bound.</em> Fix 0 &lt; δ &lt; 1/6 and let</p>
+<p>𝒜 = { x = (p + 3)/4 : p ≤ N prime, p ≡ 1 (mod 24) }.</p>
+<p>Every x ∈ 𝒜 is odd and ≡ 1 (mod 3). Set z = N^{1/2−δ} and D = N^{1/2}(log N)^{−B}, and sift 𝒜 by the bad primes q &lt; z (q ≠ 2, since every x is odd).</p>
+<ol>
+<li><em>Sieve axioms.</em> For squarefree d coprime to 6, |𝒜_d| = π(N; 24d, c_d) = X/φ(d) + r_d, where X = li(N)/φ(24). By Bombieri–Vinogradov, Σ_{d&lt;D} |r_d| ≪ N/(log N)^A. Bad primes have relative density 1/2 among all primes, so the sieve dimension is κ = 1/2.</li>
+<li><em>Half-dimensional sieve</em> [Iw76]. S(𝒜, z) ≥ X·V(z)·(f(s) − o(1)) − Σ_{d<D} |r_d|, where s = log D/log z → 1/(1 − 2δ) > 1 and V(z) ≍ (log N)^{−1/2}. The lower-bound function of the semi-linear sieve satisfies f(s) &gt; 0 for s &gt; 1, with f(s) ≍ √(s − 1) as s → 1⁺. Hence S(𝒜, z) ≥ c₁·√δ · N/(log N)^{3/2} for N ≥ N₀(δ).</li>
+<li><em>Survivors.</em> A surviving x ≤ N has no bad prime factor below z, so it has at most two bad prime factors, all ≥ z = N^{1/2−δ}, because 3(1/2 − δ) &gt; 1. Since x ≡ 1 (mod 3) and every good prime has χ = 1, we get χ(x) = 1. So the number of bad factors, counted with multiplicity, is even: 0 or 2. With 0 bad factors, Proposition 4.1 gives d₄(p) ≥ 1.</li>
+<li><em>Discarding two large bad factors.</em> Write x = l·q₁·q₂ with z ≤ q₁ ≤ q₂ (q₁ = q₂ allowed). Then l ≤ N^{2δ} and l has only good prime factors. Selberg's bound for prime pairs gives, for fixed l and q₁, #{q₂ : q₂ and 4lq₁q₂ − 3 both prime} ≪ (N/(lq₁))·(log N)^{−2}·𝔖(lq₁). Summing over z ≤ q₁ ≤ √N contributes a factor ≪ δ (from Σ 1/q₁). Summing over good l ≤ N^{2δ} contributes a factor ≪ (δ log N)^{1/2}, because good integers have density zero with exponent 1/2. Altogether this exceptional count is ≪ δ^{3/2}·N/(log N)^{3/2}.</li>
+<li><em>Conclusion.</em> E₄(N) ≥ (c₁√δ − C·δ^{3/2})·N/(log N)^{3/2}. Choosing δ small enough gives E₄(N) ≫ N/(log N)^{3/2}.</li>
+</ol>
+<p>For k = 5 use χ₋₄ with 𝒜 = {(p + 4)/5 : p ≡ 1 (mod 20)}. For k = 7 use χ₋₃ with 𝒜 = {(p + 6)/7 : p ≡ 1 (mod 42), p ≡ 1 (mod 4)}; the last condition makes x odd. ∎</p>
+<p><em>Remark.</em> The only analytic inputs are Bombieri–Vinogradov, Selberg's upper-bound sieve and the lower bound of Iwaniec's half-dimensional sieve just above its sifting limit β = 1. Step 2 uses only the qualitative shape f(s) ≍ √(s − 1). The exact form of f should be checked against [Iw76] or [FI10] when this argument is written up in full.</p>
+<h3>4.3 Numerical confirmation of Theorem 4.2</h3>
+<table>
+<thead>
+<tr>
+<th>X</th>
+<th>10⁴</th>
+<th>3·10⁴</th>
+<th>10⁵</th>
+<th>3·10⁵</th>
+<th>10⁶</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k = 4: E₄(X)·(log X)^{3/2}/X</td>
+<td>0.235</td>
+<td>0.234</td>
+<td>0.237</td>
+<td>0.235</td>
+<td>0.233</td>
+</tr>
+<tr>
+<td>k = 5</td>
+<td>0.137</td>
+<td>0.139</td>
+<td>0.134</td>
+<td>0.135</td>
+<td>0.134</td>
+</tr>
+<tr>
+<td>k = 7</td>
+<td>0.168</td>
+<td>0.170</td>
+<td>0.168</td>
+<td>0.164</td>
+<td>0.162</td>
+</tr>
+</tbody>
+</table>
+<p>The ordinary prime normalization E·log X/X drifts steadily, for example from 0.045 to 0.036 for k = 5.</p>
+<h3>4.4 All k: removing Dickson's conjecture where an odd character exists</h3>
+<p><strong>Theorem 4.3.</strong> Let k ≥ 4 and let (s, m₀) be a failing configuration in the class c (mod k). Let p₀ be its residue of p mod 2r, and put g = gcd(r, s), a = r/g. Suppose there is a real character χ mod a with</p>
+<p>χ(−1) = −1, χ(p₀) = χ(m₀) = 1, and χ(q) = 1 for every prime q | s/g.</p>
+<p>Then at least ≫ N/(log N)^{3/2} primes p ≤ N with p ≡ c (mod k) have positive depth. In particular there are infinitely many, <strong>unconditionally</strong>.</p>
+<p><em>Proof.</em> Every divisor of b = p·(s/g)·m whose prime factors in m all lie in ker χ belongs to ker χ. Since −1 ∉ ker χ, no two such divisors sum to 0 mod a, and Rav's criterion (⇒) gives depth ≥ 1. The count of such p is bounded below exactly as in the proof of Theorem 4.2, with "bad" meaning χ(q) = −1. ∎</p>
+<p>Such a χ exists exactly when −1 ∉ ⟨p₀, m₀, primes q | s/g, (ℤ/a)^{<em>2}⟩, which is a finite computation (<code>charcover.py</code>). Of the </em><em>840</em><em> predicted-hard classes with 4 ≤ k ≤ 60, </em><em>397</em><em> admit such a configuration. For </em><em>k ∈ {4, 5, 7, 9}</em>* every hard class does.</p>
+<p><strong>Corollary 4.4.</strong> Conjecture A, in the corrected form of Theorem 3.1, holds <strong>unconditionally</strong> for k ∈ {4, 5, 7, 9}. The hard classes are exactly the predicted ones, and each contains ≫ N/(log N)^{3/2} primes of positive depth up to N. For other k it holds unconditionally for the 397 covered classes and assuming Dickson's conjecture for the rest.</p>
+<p>When no odd real character exists (for example k = 6, where −1 is a square mod 5), any subgroup avoiding −1 has index at least 4. The resulting sieve has dimension at least 3/4, which is beyond what Bombieri–Vinogradov can handle.</p>
+<p><em>Numerical check of Theorem 4.3:</em> among all primes below 10⁶ with 4 ≤ k ≤ 13 whose m has every prime factor in ker χ, <strong>36 767</strong> primes, none has depth 0.</p>
+<h3>4.5 Mordell's theorem in sharp form</h3>
+<p><strong>Theorem 4.5 (sharp Mordell).</strong> Let p &gt; 7 be a prime outside the six square classes 1, 121, 169, 289, 361, 529 (mod 840). Then 4/p = 1/x + 1/y + 1/z with p &lt; 4x ≤ p + 7, so the first denominator is one of the two smallest admissible values. Equivalently, d₄(p) ≤ 1. <em>Machine-checked: <code>mordell_sharp</code>.</em></p>
+<p><em>Proof.</em> Apply Rav's criterion with x₀ = (p + 3)/4 (r = 3) or x₁ = (p + 7)/4 (r = 7):
+* <strong>p ≡ 3 (mod 4):</strong> r = 1.
+* <strong>p ≡ 2 (mod 3):</strong> (1, p) at x₀.
+* <strong>p ≡ 5 (mod 8):</strong> x₀ is even; use (1, 2) at x₀.
+* <strong>p ≡ 2 (mod 5):</strong> 5 | x₀; use (1, 5) at x₀.
+* <strong>p ≡ 3 (mod 5):</strong> 2 and 5 both divide x₁; use (2, 5) at x₁.
+* <strong>p ≡ 6, 3, 5 (mod 7):</strong> use (1, p), (1, x₁), (2, p) respectively at x₁. Here x₁ ≡ 2p (mod 7) and x₁ is even.</p>
+<p>The primes that remain satisfy p ≡ 1 (mod 24), p ≡ ±1 (mod 5) and p ≡ 1, 2, 4 (mod 7), which are exactly the square classes mod 840. ∎</p>
+<p>Mordell showed that polynomial identities solve every class except these six and that no identity can solve a square class. Theorem 4.5 adds that <strong>two consecutive first denominators already suffice</strong> outside the square classes. Inside them, depth ≥ 2 does occur; the first example is p = 1129 ≡ 289 (mod 840).</p>
+<h2>5. Beyond depth 0: local–global independence</h2>
+<p>Let F_t be the event that depth t fails, i.e. that k/p − 1/(x₀ + t) is not a sum of two unit fractions. For k = 4 and primes below 10⁶, the events F_t are <strong>strongly positively correlated</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>T</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P(depth ≥ T), observed ÷ product of marginals</td>
+<td>2.6</td>
+<td>5.5</td>
+<td>16</td>
+<td>42</td>
+<td>46</td>
+<td>121</td>
+</tr>
+</tbody>
+</table>
+<p>This is Mordell's obstruction showing up dynamically: a prime that is a square modulo many small numbers fails at many depths. Now condition on the local profile of p, meaning p mod 8 and the Legendre symbols (p/q) for small q, and recompute within each profile:</p>
+<table>
+<thead>
+<tr>
+<th>conditioning on (p/q) for q ∈</th>
+<th>T = 4</th>
+<th>T = 5</th>
+<th>T = 6</th>
+<th>T = 7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nothing</td>
+<td>16</td>
+<td>42</td>
+<td>46</td>
+<td>121</td>
+</tr>
+<tr>
+<td>{3}</td>
+<td>2.7</td>
+<td>2.3</td>
+<td>3.9</td>
+<td>4.6</td>
+</tr>
+<tr>
+<td>{3, 5, 7}</td>
+<td>1.12</td>
+<td>1.04</td>
+<td>1.20</td>
+<td>1.21</td>
+</tr>
+<tr>
+<td>{3, 5, 7, 11, 13}</td>
+<td>0.93</td>
+<td>0.88</td>
+<td>0.99</td>
+<td>0.94</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Exact computation to 10¹⁰.</strong> A Rust implementation (<code>fastdepth/</code>) computes d₄(p) exactly for all 455 052 506 primes 13 ≤ p ≤ 10¹⁰, using Proposition 4.1 at depth 0 and Rav's criterion on residue sets mod a at depth t ≥ 1. It agrees with the Python solver on every prime below 10⁶ and runs in 9 minutes.</p>
+<table>
+<thead>
+<tr>
+<th>depth</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11–15</th>
+<th>16–20</th>
+<th>26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>primes ≤ 10¹⁰</td>
+<td>434 743 767</td>
+<td>16 951 625</td>
+<td>2 325 588</td>
+<td>487 889</td>
+<td>322 871</td>
+<td>150 828</td>
+<td>27 000</td>
+<td>30 222</td>
+<td>4 775</td>
+<td>4 307</td>
+<td>1 131</td>
+<td>2 419</td>
+<td>83</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The record depths are 1, 2, 5, 7, 14, 26, attained at p = 73, 1129, 1201, 21169, 118801, 8803369.</li>
+<li><strong>No prime between 8.8·10⁶ and 10¹⁰ exceeds depth 20.</strong> So every prime p ≤ 10¹⁰ has a solution with first denominator at most ⌈p/4⌉ + 26, which independently confirms Erdős–Straus up to 10¹⁰.</li>
+<li>The record holder p = 8 803 369 is a quadratic residue modulo <strong>every</strong> prime from 3 to 37, i.e. it is pseudosquare-like. The twelve deepest primes all begin with residue runs of length at least 5.</li>
+</ul>
+<p><strong>Which local conditions are forced.</strong> Over all failures at depths t &lt; d₄(p) for p ≤ 4·10⁸, and primes q | 4t + 3 with q ∤ x_t:
+* for q = 3, 5, 7 the prime p is <strong>always</strong> a quadratic residue mod q (over 1.2·10⁶ cases);
+* for q = 11, 19 and 43, about 9 %, 22 % and 37 % of the cases are non-residues.</p>
+<p>So failure forces quadratic-residue conditions exactly at the primes of Mordell's modulus 840 and nowhere else, which matches Theorem 4.5.</p>
+<p><strong>Conjecture 5.1 (local–global independence).</strong> Conditionally on p mod 8 and on the quadratic characters of p at the primes q ≤ Q, the failure events F₀, …, F_{T−1} are asymptotically independent as Q → ∞.</p>
+<p><strong>Supporting observation.</strong> The average length of the initial run of quadratic residues (p a residue mod 3, 5, 7, … consecutively) grows with depth:</p>
+<table>
+<thead>
+<tr>
+<th>depth</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>≥ 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k = 4</td>
+<td>0.91</td>
+<td>1.84</td>
+<td>3.53</td>
+<td>4.68</td>
+<td>4.73</td>
+<td>4.96</td>
+<td>5.13</td>
+</tr>
+<tr>
+<td>k = 5</td>
+<td>0.92</td>
+<td>3.17</td>
+<td>3.35</td>
+<td>4.14</td>
+<td>–</td>
+<td>5.00</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>The three largest records for k = 4 (1201, 21169, 118801) and the largest records for k = 5 and k = 7 (109621, 368551) are all residues modulo 3, 5 and 7. For example, 118 801 has depth 14 for k = 4 and residue pattern + + + + at 3, 5, 7, 11.</p>
+<p><strong>Theorem 5.2 (deep failures are rare).</strong> For every T ≥ 1,</p>
+<p align="center">#{ <i>p</i> ≤ <i>N</i> : <i>d</i><sub>4</sub>(<i>p</i>) ≥ <i>T</i> } &nbsp;≪<sub><i>T</i></sub>&nbsp; <i>N</i> / (log <i>N</i>)<sup>κ<sub><i>T</i></sub></sup>, &nbsp;&nbsp; κ<sub><i>T</i></sub> = 1 + Σ<sub>0≤<i>t</i>&lt;<i>T</i></sub> 1/φ(4<i>t</i> + 3).</p>
+
+<p>Since Σ 1/φ(n) over n ≡ 3 (mod 4) diverges, κ_T → ∞. <strong>Hence for every A &gt; 0 there is a T(A) such that #{p ≤ N : d₄(p) ≥ T(A)} ≪ N/(log N)^A.</strong></p>
+<p><em>Proof.</em> Write n = x₀ = (p + 3)/4 and, for t ≥ 0, x_t = n + t and r_t = 4x_t − p = 3 + 4t. Then 4/p = 1/x_t + r_t/(p·x_t).
+* If a prime q divides x_t and q ≡ −1 (mod r_t), Rav's criterion (⇐) with u = 1, v = q (both divide p·x_t, and r_t | u + v) gives a representation at depth t. This direction needs no reduction to lowest terms.
+* So d₄(p) ≥ T implies that, for every t &lt; T, n + t has no prime factor q ≡ −1 (mod r_t).
+* Hence for each prime q ∤ 6·∏<em>{t<T} r_t with q > 4T, the integer n avoids the residue classes 3·4⁻¹ (because 4n − 3 = p is prime) and −t mod q for every t &lt; T with q ≡ −1 (mod r_t). These classes are distinct, so their number ω(q) satisfies Σ</em>{q≤w} ω(q) log q / q = κ_T log w + O_T(1), by the prime number theorem in progressions.
+* Selberg's upper-bound sieve in fixed dimension κ_T, sifting n ≤ N/4 up to z = N^{1/10}, gives ≪<em>T N ∏</em>{q&lt;z}(1 − ω(q)/q) ≍_T N/(log N)^{κ_T}. ∎</p>
+<p><em>Comparison.</em> Vaughan's theorem bounds the full exceptional set (d₄ = ∞) by N exp(−c(log N)^{2/3}). Theorem 5.2 is about <em>finite</em> depth. Its implied constant depends on T, so it does not yet bound the depth of every prime. A version uniform in T up to T ≈ (log N)^{θ} would be a genuinely new step toward Conjecture 5.1.</p>
+<p><strong>Consequence (heuristic).</strong> The worst primes up to X behave like <strong>pseudosquares</strong>: primes that are residues modulo all small primes. Since a run of length ℓ has probability about 2^{−ℓ}, the maximal run among primes up to X is about log₂ X. Conjecture 5.1 then predicts max_{p≤X} d_4(p) = O(log X), consistent with the records 1, 2, 5, 7, 14 at p = 73, 1129, 1201, 21169, 118801. A proof of Conjecture 5.1 with any uniformity in T would give the Erdős–Straus conjecture for all p outside a set of density zero that is explicitly described by local data.</p>
+<h2>6. Exceptional sets of Schinzel's problem</h2>
+<p>Let E(k) = {n : k/n is not a sum of three unit fractions}. An exhaustive search over n &lt; 3·10⁴, extended to primes up to 3·10⁵, gives:</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>E(k)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4–7</td>
+<td>∅</td>
+</tr>
+<tr>
+<td>8</td>
+<td>{11, 17, 131, 241}</td>
+</tr>
+<tr>
+<td>9</td>
+<td>{11, 19}</td>
+</tr>
+<tr>
+<td>10</td>
+<td>{11, 43, 61, 67, 181}</td>
+</tr>
+<tr>
+<td>11</td>
+<td>{37}</td>
+</tr>
+<tr>
+<td>13</td>
+<td>{14, 53, 61, 67, 79, 211, 281}</td>
+</tr>
+<tr>
+<td>14</td>
+<td>{17, 19, 29, 59, 257, 353, 841}</td>
+</tr>
+<tr>
+<td>12, 15, 16, 18, 20, 24</td>
+<td>larger sets, with maxima 12 241; 20 521; 83 449; 35 281; 90 001; at least 230 281</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Theorem 6.1.</strong> 8/11 is not a sum of three unit fractions. <em>Machine-checked: <code>eight_eleven</code>.</em> The proof shows the smallest denominator satisfies 2 ≤ x ≤ 4 and the middle one y ≤ 8, then checks each remaining linear equation in z.</p>
+<p><strong>Observation 6.2.</strong> For k divisible by 4, or by 15, almost all large elements of E(k) are ≡ 1 (mod k), which by Theorem 3.1 is the hardest class. Prime k has far smaller exceptional sets than highly composite k.</p>
+<h2>7. Formal verification</h2>
+<p>Lean 4.36.0 with Mathlib; project <code>egyptlean/</code>, file <code>Egyptlean/Basic.lean</code>. The build is clean, there is no <code>sorry</code>, and each theorem depends only on the standard axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Lean name</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rav_suff</code></td>
+<td>Theorem 2.1, direction (⇐)</td>
+</tr>
+<tr>
+<td><code>rav_nec</code></td>
+<td>Theorem 2.1, direction (⇒)</td>
+</tr>
+<tr>
+<td><code>three_of_rav</code></td>
+<td>Lemma 2.3 (bridge)</td>
+</tr>
+<tr>
+<td><code>five_div_prime</code></td>
+<td>Corollary 3.4, k = 5</td>
+</tr>
+<tr>
+<td><code>seven_div_prime</code></td>
+<td>Corollary 3.4, k = 7</td>
+</tr>
+<tr>
+<td><code>erdos_straus_depth0</code></td>
+<td>Proposition 4.1, k = 4, both directions</td>
+</tr>
+<tr>
+<td><code>mordell_sharp</code></td>
+<td>Theorem 4.5</td>
+</tr>
+<tr>
+<td><code>eight_eleven</code></td>
+<td>Theorem 6.1</td>
+</tr>
+</tbody>
+</table>
+<h2>8. Summary and open directions</h2>
+<p><strong>Proved.</strong>
+* An exact criterion for depth 0 (Theorem 3.1).
+* An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
+* The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.</p>
+<p><strong>Proved, using standard sieve theorems as cited inputs.</strong>
+* Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
+* E_k(N) ≍ N/(log N)^{3/2} for k = 4, 5, 7 (Theorem 4.2).
+* Conjecture A holds unconditionally for k ∈ {4, 5, 7, 9}, and for 397 of the 840 hard classes with k ≤ 60 (Theorem 4.3, Corollary 4.4).</p>
+<p><strong>Proved assuming Dickson's conjecture.</strong> The remaining hard classes contain infinitely many primes of positive depth (Corollary 3.3).</p>
+<p><strong>Strongly supported by data.</strong>
+* The class-level prediction is exact for 22 values of k.
+* An asymptotic E_k(N) ~ C_k · N/(log N)^{3/2}, beyond the order of magnitude proved in Theorem 4.2.
+* Local–global independence across depths (Conjecture 5.1).</p>
+<p><strong>Next steps.</strong>
+1. Cover the classes without an odd character, which needs a sieve of dimension at least 3/4 and a level of distribution beyond 1/2, or Dickson's conjecture itself.
+2. Prove a weak form of Conjecture 5.1, for instance for T = 2, with a sieve whose level of distribution is controlled.
+3. Extend the shape criterion to depth t, where r_t = r + kt and S_t is the set of primes dividing 2r_t, and use it to describe the primes of depth ≥ T explicitly.</p>
+<hr />
+<h3>References</h3>
+<ul>
+<li>[ET] C. Elsholtz, T. Tao, <em>Counting the number of solutions to the Erdős–Straus equation on unit fractions</em>, J. Aust. Math. Soc. 94 (2013). <a href="https://arxiv.org/abs/1107.1010">arXiv:1107.1010</a></li>
+<li>[I72] H. Iwaniec, <em>Primes of the type φ(x, y) + A where φ is a quadratic form</em>, Acta Arith. 21 (1972), 203–234. <a href="https://eudml.org/doc/205106">EuDML</a></li>
+<li>[JLL26] Y. Jiang, Y.-K. Lau, G. Lü, <em>An asymptotic formula for primes of the form u² + v² + 1</em>, arXiv:2611.12467 (2026). <a href="https://arxiv.org/abs/2611.12467">arXiv</a></li>
+<li>[Iw76] H. Iwaniec, <em>The half dimensional sieve</em>, Acta Arith. 29 (1976), 69–95.</li>
+<li>[FI10] J. Friedlander, H. Iwaniec, <em>Opera de Cribro</em>, AMS Colloquium Publications 57 (2010).</li>
+<li>[EP18] C. Elsholtz, S. Planitzer, <em>The number of solutions of the Erdős–Straus equation and sums of k unit fractions</em>. <a href="https://arxiv.org/abs/1805.02945">arXiv:1805.02945</a></li>
+<li>L. J. Mordell, <em>Diophantine Equations</em>, Academic Press (1969), §30.</li>
+<li>Y. Rav, <em>On the representation of rational numbers as a sum of a fixed number of unit fractions</em>, J. Reine Angew. Math. 222 (1966).</li>
+<li>R. C. Vaughan, <em>On a problem of Erdős, Straus and Schinzel</em>, Mathematika 17 (1970).</li>
+</ul>
+<h3>Appendix: reproducibility</h3>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>solver.py</code></td>
+<td>depth of every prime, writes <code>depth_k*.txt</code></td>
+</tr>
+<tr>
+<td><code>exceptions.py</code>, <code>ext.py</code></td>
+<td>exhaustive search for E(k)</td>
+</tr>
+<tr>
+<td><code>predictor.py</code></td>
+<td>failing configurations; the comparison of §3.1</td>
+</tr>
+<tr>
+<td><code>charcover.py</code></td>
+<td>odd-character configurations for Theorem 4.3</td>
+</tr>
+<tr>
+<td><code>depth_t.py</code>, <code>condind.py</code></td>
+<td>correlation and independence statistics of §5</td>
+</tr>
+<tr>
+<td><code>fastdepth/main.rs</code></td>
+<td>exact d₄(p) for all p ≤ 10¹⁰ (Rust)</td>
+</tr>
+<tr>
+<td><code>certificates.txt</code></td>
+<td>explicit solutions for record primes, e.g. 4/118801 = 1/29715 + 1/59875704 + 1/84724121160</td>
+</tr>
+<tr>
+<td><code>egyptlean/</code></td>
+<td>the Lean 4 + Mathlib formalization</td>
+</tr>
+</tbody>
+</table></body></html>

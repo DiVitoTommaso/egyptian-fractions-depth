@@ -1,0 +1,78 @@
+k=17: NO SOLUTION FOUND for p=19
+k=17: NO SOLUTION FOUND for p=23
+k=17: NO SOLUTION FOUND for p=41
+k=17: NO SOLUTION FOUND for p=43
+k=17: NO SOLUTION FOUND for p=53
+k=17: NO SOLUTION FOUND for p=71
+k=17: NO SOLUTION FOUND for p=73
+k=17: NO SOLUTION FOUND for p=157
+k=17: NO SOLUTION FOUND for p=281
+k=17: NO SOLUTION FOUND for p=421
+k=17: NO SOLUTION FOUND for p=1123
+k=17: NO SOLUTION FOUND for p=2081
+
+=== k=17  primes<300000  (4.2s)
+depth histogram: {0: 23012, 1: 2277, 2: 507, 3: 109, 4: 41, 5: 16, 6: 6, 7: 4, 10: 3, 15: 1, 21: 1, 203: 1}
+records (p, depth): [(29, 0), (103, 1), (137, 5), (409, 10), (1571, 21), (46411, 203)]
+residues mod 840 of depth>=2 primes: [(1, 16), (473, 16), (113, 15), (137, 14), (691, 14), (529, 13), (533, 13), (649, 12), (197, 12), (361, 12), (257, 11), (617, 11)]
+k=19: NO SOLUTION FOUND for p=23
+k=19: NO SOLUTION FOUND for p=29
+k=19: NO SOLUTION FOUND for p=41
+k=19: NO SOLUTION FOUND for p=43
+k=19: NO SOLUTION FOUND for p=97
+k=19: NO SOLUTION FOUND for p=137
+k=19: NO SOLUTION FOUND for p=181
+k=19: NO SOLUTION FOUND for p=193
+k=19: NO SOLUTION FOUND for p=229
+k=19: NO SOLUTION FOUND for p=353
+
+=== k=19  primes<300000  (4.0s)
+depth histogram: {0: 22950, 1: 2167, 2: 538, 3: 140, 4: 60, 5: 46, 6: 18, 7: 14, 8: 13, 9: 6, 10: 2, 11: 7, 12: 1, 13: 3, 14: 3, 15: 2, 16: 1, 18: 2, 19: 1, 25: 1, 34: 1, 48: 1, 60: 1, 63: 1}
+records (p, depth): [(31, 0), (61, 1), (127, 2), (571, 8), (919, 13), (1373, 18), (1531, 25), (5701, 63)]
+residues mod 840 of depth>=2 primes: [(589, 17), (1, 15), (739, 15), (331, 14), (541, 13), (289, 13), (691, 12), (193, 12), (619, 12), (79, 11), (727, 11), (481, 11)]
+k=23: NO SOLUTION FOUND for p=29
+k=23: NO SOLUTION FOUND for p=31
+k=23: NO SOLUTION FOUND for p=37
+k=23: NO SOLUTION FOUND for p=41
+k=23: NO SOLUTION FOUND for p=47
+k=23: NO SOLUTION FOUND for p=71
+k=23: NO SOLUTION FOUND for p=73
+k=23: NO SOLUTION FOUND for p=101
+k=23: NO SOLUTION FOUND for p=127
+k=23: NO SOLUTION FOUND for p=139
+k=23: NO SOLUTION FOUND for p=151
+k=23: NO SOLUTION FOUND for p=163
+k=23: NO SOLUTION FOUND for p=167
+k=23: NO SOLUTION FOUND for p=233
+k=23: NO SOLUTION FOUND for p=257
+k=23: NO SOLUTION FOUND for p=277
+k=23: NO SOLUTION FOUND for p=347
+k=23: NO SOLUTION FOUND for p=397
+k=23: NO SOLUTION FOUND for p=443
+k=23: NO SOLUTION FOUND for p=463
+k=23: NO SOLUTION FOUND for p=509
+k=23: NO SOLUTION FOUND for p=599
+k=23: NO SOLUTION FOUND for p=691
+k=23: NO SOLUTION FOUND for p=829
+k=23: NO SOLUTION FOUND for p=859
+k=23: NO SOLUTION FOUND for p=991
+k=23: NO SOLUTION FOUND for p=1061
+k=23: NO SOLUTION FOUND for p=1381
+k=23: NO SOLUTION FOUND for p=1553
+k=23: NO SOLUTION FOUND for p=1613
+k=23: NO SOLUTION FOUND for p=1657
+k=23: NO SOLUTION FOUND for p=2281
+k=23: NO SOLUTION FOUND for p=2417
+k=23: NO SOLUTION FOUND for p=3361
+k=23: NO SOLUTION FOUND for p=3709
+k=23: NO SOLUTION FOUND for p=3803
+k=23: NO SOLUTION FOUND for p=5153
+k=23: NO SOLUTION FOUND for p=6947
+k=23: NO SOLUTION FOUND for p=8419
+k=23: NO SOLUTION FOUND for p=11617
+k=23: NO SOLUTION FOUND for p=31771
+
+=== k=23  primes<300000  (13.5s)
+depth histogram: {0: 22758, 1: 1939, 2: 681, 3: 217, 4: 115, 5: 69, 6: 34, 7: 16, 8: 23, 9: 21, 10: 8, 11: 13, 12: 4, 13: 8, 14: 3, 15: 5, 16: 1, 17: 4, 18: 1, 20: 2, 21: 3, 25: 1, 26: 3, 29: 1, 30: 1, 31: 2, 33: 1, 35: 1, 38: 1, 41: 1, 43: 1, 57: 2, 73: 1, 108: 1, 125: 1, 149: 1, 153: 1, 355: 1, 480: 1}
+records (p, depth): [(43, 0), (79, 1), (211, 2), (353, 4), (491, 5), (647, 15), (1783, 20), (3083, 73), (6287, 125), (20333, 480)]
+residues mod 840 of depth>=2 primes: [(541, 17), (121, 17), (589, 16), (331, 15), (421, 15), (631, 14), (527, 14), (379, 14), (233, 14), (799, 14), (211, 13), (173, 13)]
