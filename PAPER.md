@@ -28,7 +28,7 @@ We also report three further results:
 * After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are **approximately independent**. Without the conditioning they are correlated by a factor of up to 120.
 * The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n < 3·10⁴.
 
-Eight results are formally verified in Lean 4 with Mathlib: both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
+Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus and Sierpiński for all n ≤ 20 000, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
 
 ---
 
@@ -253,6 +253,14 @@ This is Mordell's obstruction showing up dynamically: a prime that is a square m
 
 So failure forces quadratic-residue conditions exactly at the primes of Mordell's modulus 840 and nowhere else, which matches Theorem 4.5.
 
+**A second, dual family of solutions.** The depth uses solutions with p ∤ x ("type II"). Solutions with p | x ("type I") have the form x = pa with p | 4a − 1. Writing m = 3 + 4s and a = (mp + 1)/4 gives 4/p = 1/(pa) + m/a, and by Rav's criterion a representation exists iff a has divisors u, v with m | u + v.
+
+The two families test **different integers**: p(p + r)/4 for type II and (rp + 1)/4 for type I. Let the *type-I depth* be the least s that works, and the *combined depth* D(p) = min(type II, type I).
+* For p ≤ 4·10⁸, the combined depth is at most **14**, against 26 for type II alone. The type-II record p = 8 803 369 has type-I depth 3, and only p = 118 801 is deep in both families (14 and 19).
+* The failures of the two families are **positively correlated**. Among primes of type-II depth ≥ 10, P(type I ≥ 4) = 0.18, against 0.069 for a random prime in the square classes mod 840. This is the same local–global effect as in Conjecture 5.1: the quadratic profile of p hurts both families.
+
+**The least quadratic non-residue does not control the depth.** Group the primes by their least odd prime non-residue q = n(p). For q ∈ {5, 7} the depth is at most 1, which is Theorem 4.5. For q = 11, depth 17 already occurs (p = 332 709 841), while q = 41 gives the record 26. So a reduction of Erdős–Straus to bounds on n(p), such as n(p) ≪ (log p)² under GRH, would have to use the **whole** quadratic profile of p, not just its first non-residue.
+
 **Conjecture 5.1 (local–global independence).** Conditionally on p mod 8 and on the quadratic characters of p at the primes q ≤ Q, the failure events F₀, …, F_{T−1} are asymptotically independent as Q → ∞.
 
 **Supporting observation.** The average length of the initial run of quadratic residues (p a residue mod 3, 5, 7, … consecutively) grows with depth:
@@ -314,12 +322,35 @@ Lean 4.36.0 with Mathlib; project `egyptlean/`, file `Egyptlean/Basic.lean`. The
 | `mordell_sharp` | Theorem 4.5 |
 | `eight_eleven` | Theorem 6.1 |
 
+
+### 7.1 Formally verified finite results
+
+A certified checker (`Checker.lean`, `NoRep.lean`) turns computations into Lean theorems:
+* `okList k n L` checks a list of certificates (x, y, z). Its soundness theorem `rep_of_okList` gives k/m = 1/x + 1/y + 1/z for every m in the range covered.
+* `noRep k n` scans the finite box n < kx ≤ 3n, x ≤ y, (kx − n)y ≤ 2nx, in which every sorted solution must lie. Its soundness theorem `not_rep_of_noRep` (proved for **all** k, n) gives the **non-existence** of any representation.
+* The concrete instances are evaluated by the Lean kernel (`decide +kernel`). There is no `native_decide`, and every theorem below depends only on `propext`, `Classical.choice` and `Quot.sound`.
+
+| Lean name | Statement |
+|---|---|
+| `Certs4.all_rep` | Erdős–Straus: 4/n is a sum of three unit fractions for every 2 ≤ n ≤ 20 000 |
+| `Certs5.all_rep` | Sierpiński: the same for 5/n, 2 ≤ n ≤ 20 000 |
+| `Exact8.exact_set` | for 9 ≤ n ≤ 3000: 8/n is representable **iff** n ∉ {11, 17, 131, 241} |
+| `Exact9.exact_set` | for 10 ≤ n ≤ 3000: iff n ∉ {11, 19} |
+| `Exact10.exact_set` | for 11 ≤ n ≤ 3000: iff n ∉ {11, 43, 61, 67, 181} |
+| `Exact11.exact_set` | for 12 ≤ n ≤ 3000: iff n ≠ 37 |
+| `Exact13.exact_set` | for 14 ≤ n ≤ 3000: iff n ∉ {14, 53, 61, 67, 79, 211, 281} |
+
+The certificates are produced by `gencerts.py` and `genexact.py`. The ranges are limited only by compile time: 20 000 certificates take about 2 minutes.
+
+**Why finite certificates cannot simply be extended.** A certificate whose divisors are forced by congruences of p (for example q | x_t ⇔ p ≡ −(4t+3) (mod q)) is a polynomial identity on a residue class. By Mordell's theorem such certificates can never cover the square classes mod 840, so Theorem 4.5 is already optimal for them. Every prime in a square class is solved by an *unforced* divisor, a prime factor of some x_t that happens to lie in a good class. A general proof must therefore show that among x₀, …, x_T some x_t has such a factor. That is a simultaneous sieve on T + 1 consecutive integers, the lower-bound counterpart of Theorem 5.2.
+
 ## 8. Summary and open directions
 
 **Proved.**
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
+* Formally verified finite results (§7.1): Erdős–Straus and Sierpiński for all n ≤ 20 000, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
 
 **Proved, using standard sieve theorems as cited inputs.**
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
@@ -360,6 +391,8 @@ Lean 4.36.0 with Mathlib; project `egyptlean/`, file `Egyptlean/Basic.lean`. The
 | `exceptions.py`, `ext.py` | exhaustive search for E(k) |
 | `predictor.py` | failing configurations; the comparison of §3.1 |
 | `charcover.py` | odd-character configurations for Theorem 4.3 |
+| `typeI.py` | type-I family and combined depth (§5) |
+| `gencerts.py`, `genexact.py` | Lean certificate generators (§7.1) |
 | `depth_t.py`, `condind.py` | correlation and independence statistics of §5 |
 | `fastdepth/main.rs` | exact d₄(p) for all p ≤ 10¹⁰ (Rust) |
 | `certificates.txt` | explicit solutions for record primes, e.g. 4/118801 = 1/29715 + 1/59875704 + 1/84724121160 |

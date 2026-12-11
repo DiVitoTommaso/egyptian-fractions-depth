@@ -1,1 +1,10 @@
 import Egyptlean.Basic
+import Egyptlean.Checker
+import Egyptlean.NoRep
+import Egyptlean.Certs4
+import Egyptlean.Certs5
+import Egyptlean.Exact8
+import Egyptlean.Exact9
+import Egyptlean.Exact10
+import Egyptlean.Exact11
+import Egyptlean.Exact13

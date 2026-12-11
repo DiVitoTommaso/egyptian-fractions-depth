@@ -24,7 +24,7 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <li>After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are <strong>approximately independent</strong>. Without the conditioning they are correlated by a factor of up to 120.</li>
 <li>The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n &lt; 3·10⁴.</li>
 </ul>
-<p>Eight results are formally verified in Lean 4 with Mathlib: both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
+<p>Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus and Sierpiński for all n ≤ 20 000, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
 <hr />
 <h2>1. Introduction</h2>
 <p>For k ≥ 4 and n &gt; k, consider</p>
@@ -396,6 +396,11 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 * for q = 3, 5, 7 the prime p is <strong>always</strong> a quadratic residue mod q (over 1.2·10⁶ cases);
 * for q = 11, 19 and 43, about 9 %, 22 % and 37 % of the cases are non-residues.</p>
 <p>So failure forces quadratic-residue conditions exactly at the primes of Mordell's modulus 840 and nowhere else, which matches Theorem 4.5.</p>
+<p><strong>A second, dual family of solutions.</strong> The depth uses solutions with p ∤ x ("type II"). Solutions with p | x ("type I") have the form x = pa with p | 4a − 1. Writing m = 3 + 4s and a = (mp + 1)/4 gives 4/p = 1/(pa) + m/a, and by Rav's criterion a representation exists iff a has divisors u, v with m | u + v.</p>
+<p>The two families test <strong>different integers</strong>: p(p + r)/4 for type II and (rp + 1)/4 for type I. Let the <em>type-I depth</em> be the least s that works, and the <em>combined depth</em> D(p) = min(type II, type I).
+* For p ≤ 4·10⁸, the combined depth is at most <strong>14</strong>, against 26 for type II alone. The type-II record p = 8 803 369 has type-I depth 3, and only p = 118 801 is deep in both families (14 and 19).
+* The failures of the two families are <strong>positively correlated</strong>. Among primes of type-II depth ≥ 10, P(type I ≥ 4) = 0.18, against 0.069 for a random prime in the square classes mod 840. This is the same local–global effect as in Conjecture 5.1: the quadratic profile of p hurts both families.</p>
+<p><strong>The least quadratic non-residue does not control the depth.</strong> Group the primes by their least odd prime non-residue q = n(p). For q ∈ {5, 7} the depth is at most 1, which is Theorem 4.5. For q = 11, depth 17 already occurs (p = 332 709 841), while q = 41 gives the record 26. So a reduction of Erdős–Straus to bounds on n(p), such as n(p) ≪ (log p)² under GRH, would have to use the <strong>whole</strong> quadratic profile of p, not just its first non-residue.</p>
 <p><strong>Conjecture 5.1 (local–global independence).</strong> Conditionally on p mod 8 and on the quadratic characters of p at the primes q ≤ Q, the failure events F₀, …, F_{T−1} are asymptotically independent as Q → ∞.</p>
 <p><strong>Supporting observation.</strong> The average length of the initial run of quadratic residues (p a residue mod 3, 5, 7, … consecutively) grows with depth:</p>
 <table>
@@ -536,11 +541,57 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 </tr>
 </tbody>
 </table>
+<h3>7.1 Formally verified finite results</h3>
+<p>A certified checker (<code>Checker.lean</code>, <code>NoRep.lean</code>) turns computations into Lean theorems:
+* <code>okList k n L</code> checks a list of certificates (x, y, z). Its soundness theorem <code>rep_of_okList</code> gives k/m = 1/x + 1/y + 1/z for every m in the range covered.
+* <code>noRep k n</code> scans the finite box n &lt; kx ≤ 3n, x ≤ y, (kx − n)y ≤ 2nx, in which every sorted solution must lie. Its soundness theorem <code>not_rep_of_noRep</code> (proved for <strong>all</strong> k, n) gives the <strong>non-existence</strong> of any representation.
+* The concrete instances are evaluated by the Lean kernel (<code>decide +kernel</code>). There is no <code>native_decide</code>, and every theorem below depends only on <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Lean name</th>
+<th>Statement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Certs4.all_rep</code></td>
+<td>Erdős–Straus: 4/n is a sum of three unit fractions for every 2 ≤ n ≤ 20 000</td>
+</tr>
+<tr>
+<td><code>Certs5.all_rep</code></td>
+<td>Sierpiński: the same for 5/n, 2 ≤ n ≤ 20 000</td>
+</tr>
+<tr>
+<td><code>Exact8.exact_set</code></td>
+<td>for 9 ≤ n ≤ 3000: 8/n is representable <strong>iff</strong> n ∉ {11, 17, 131, 241}</td>
+</tr>
+<tr>
+<td><code>Exact9.exact_set</code></td>
+<td>for 10 ≤ n ≤ 3000: iff n ∉ {11, 19}</td>
+</tr>
+<tr>
+<td><code>Exact10.exact_set</code></td>
+<td>for 11 ≤ n ≤ 3000: iff n ∉ {11, 43, 61, 67, 181}</td>
+</tr>
+<tr>
+<td><code>Exact11.exact_set</code></td>
+<td>for 12 ≤ n ≤ 3000: iff n ≠ 37</td>
+</tr>
+<tr>
+<td><code>Exact13.exact_set</code></td>
+<td>for 14 ≤ n ≤ 3000: iff n ∉ {14, 53, 61, 67, 79, 211, 281}</td>
+</tr>
+</tbody>
+</table>
+<p>The certificates are produced by <code>gencerts.py</code> and <code>genexact.py</code>. The ranges are limited only by compile time: 20 000 certificates take about 2 minutes.</p>
+<p><strong>Why finite certificates cannot simply be extended.</strong> A certificate whose divisors are forced by congruences of p (for example q | x_t ⇔ p ≡ −(4t+3) (mod q)) is a polynomial identity on a residue class. By Mordell's theorem such certificates can never cover the square classes mod 840, so Theorem 4.5 is already optimal for them. Every prime in a square class is solved by an <em>unforced</em> divisor, a prime factor of some x_t that happens to lie in a good class. A general proof must therefore show that among x₀, …, x_T some x_t has such a factor. That is a simultaneous sieve on T + 1 consecutive integers, the lower-bound counterpart of Theorem 5.2.</p>
 <h2>8. Summary and open directions</h2>
 <p><strong>Proved.</strong>
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
-* The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.</p>
+* The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
+* Formally verified finite results (§7.1): Erdős–Straus and Sierpiński for all n ≤ 20 000, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].</p>
 <p><strong>Proved, using standard sieve theorems as cited inputs.</strong>
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
 * E_k(N) ≍ N/(log N)^{3/2} for k = 4, 5, 7 (Theorem 4.2).
@@ -591,6 +642,14 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <tr>
 <td><code>charcover.py</code></td>
 <td>odd-character configurations for Theorem 4.3</td>
+</tr>
+<tr>
+<td><code>typeI.py</code></td>
+<td>type-I family and combined depth (§5)</td>
+</tr>
+<tr>
+<td><code>gencerts.py</code>, <code>genexact.py</code></td>
+<td>Lean certificate generators (§7.1)</td>
 </tr>
 <tr>
 <td><code>depth_t.py</code>, <code>condind.py</code></td>

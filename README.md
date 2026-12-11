@@ -19,6 +19,11 @@ None of these conjectures is solved here. The repository contains new partial re
 `egyptlean/Egyptlean/Basic.lean` contains no `sorry` and depends only on the standard axioms:
 `rav_suff`, `rav_nec`, `three_of_rav`, `five_div_prime`, `seven_div_prime`, `erdos_straus_depth0`, `mordell_sharp`, `eight_eleven`.
 
+There are also **certified finite results**, checked by the Lean kernel from computer-generated certificates (`Checker.lean`, `NoRep.lean`):
+- `Certs4.all_rep`: Erdős–Straus for every 2 ≤ n ≤ 20 000.
+- `Certs5.all_rep`: Sierpiński for every 2 ≤ n ≤ 20 000.
+- `Exact8/9/10/11/13.exact_set`: the **exact** exceptional sets of Schinzel's problem on [k+1, 3000]. For example, 8/n is a sum of three unit fractions iff n ∉ {11, 17, 131, 241}.
+
 ```
 cd egyptlean
 lake exe cache get
