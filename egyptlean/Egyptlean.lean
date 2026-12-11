@@ -20,3 +20,5 @@ import Egyptlean.Tab7_27720
 import Egyptlean.Big5
 import Egyptlean.Big6
 import Egyptlean.Big7
+import Egyptlean.Table2
+import Egyptlean.ESHier

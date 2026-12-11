@@ -24,7 +24,7 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <li>After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are <strong>approximately independent</strong>. Without the conditioning they are correlated by a factor of up to 120.</li>
 <li>The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n &lt; 3·10⁴.</li>
 </ul>
-<p>Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁷, Sierpiński for all n ≤ 10⁸ (through a kernel-checked sharp Sierpiński theorem mod 2520 and mod 27 720), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
+<p>Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10⁸ (through a kernel-checked sharp Sierpiński theorem mod 2520 and mod 27 720), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
 <hr />
 <h2>1. Introduction</h2>
 <p>For k ≥ 4 and n &gt; k, consider</p>
@@ -555,8 +555,12 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 </thead>
 <tbody>
 <tr>
+<td><code>ESHier.es_le_N</code></td>
+<td><strong>Erdős–Straus for every 2 ≤ n ≤ 10⁸</strong> (§7.3)</td>
+</tr>
+<tr>
 <td><code>ESBig.es_le_N</code></td>
-<td><strong>Erdős–Straus for every 2 ≤ n ≤ 10⁷</strong></td>
+<td>Erdős–Straus for every 2 ≤ n ≤ 10⁷</td>
 </tr>
 <tr>
 <td><code>Certs4.all_rep</code></td>
@@ -652,13 +656,26 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 * the squares are <strong>not</strong> the obstruction: 17 of the 18 unit squares mod 2520 are covered, while 1261 (≡ 1 mod 315, ≡ 5 mod 8) is not a square and is not covered;
 * when the modulus is refined by a new prime q ∈ {11, 13}, about 70 % of the lifts of an exceptional class survive, and the surviving residues mod q mix quadratic residues and non-residues.</p>
 <p>So for k ≥ 5 the frontier of congruence certificates has no quadratic-character structure. This also explains why a single table reaches 10⁸ for Sierpiński but stops at Mordell's modulus for Erdős–Straus.</p>
+<h3>7.3 Hierarchical tables: Erdős–Straus to 10⁸</h3>
+<p>No template covers a square class mod 840. A square class can still be <strong>refined</strong>: modulo a further prime q, roughly half of its lifts are non-squares mod q, and these are usually covered at a larger shift r (for example r = 39 = 3·13 when q = 13).</p>
+<p><code>Table2.lean</code> provides two tools:
+* <code>chkS</code>, a table along the progression e, e + M₁, e + 2M₁, …, with soundness theorem <code>rep_of_sub</code>. It refines one class mod M₁ to the modulus M₁Q.
+* <code>okCls</code>, a single checker for certificates of every 2 ≤ n ≤ N in a list of classes, with soundness theorem <code>okCls_sound</code>. It avoids a case split over thousands of classes.</p>
+<p>For M₁ = 840 and Q = 11·13·17:
+* the six sub-tables (6 × 2431 entries, depth ≤ 40) leave <strong>1745</strong> exceptional classes mod 2 042 040;
+* this is a density of 8.6·10⁻⁴ instead of 6/840 = 7.1·10⁻³, roughly 57 % surviving for each new prime.</p>
+<p>The kernel-checked theorem <code>ESHier.es_le_N</code> states that <strong>Erdős–Straus holds for every 2 ≤ n ≤ 10⁸</strong>. It combines:
+* <code>mordell_sharp</code>, for the non-square classes;
+* the sub-tables, for the covered lifts of the square classes;
+* 85 463 class-wise certificates, for the rest.</p>
+<p>A consistency check is independent of Lean: of the 185 686 primes p ≤ 4·10⁸ with d₄(p) ≥ 2, the 147 078 that lie in covered classes all have exact depth (computed by the Rust engine) within the bound the table guarantees, with <strong>0 exceptions</strong>.</p>
 <h2>8. Summary and open directions</h2>
 <p><strong>Proved.</strong>
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
 * Sharp Sierpiński (§7.2): 5/n is representable for every n coprime to 2520 outside two classes mod 2520, kernel-checked through a general table-soundness theorem valid for every k.
-* Formally verified finite results (§7.1, §7.2): <strong>Erdős–Straus for all n ≤ 10⁷, Sierpiński for all n ≤ 10⁸</strong>, 6/n for n ≤ 10⁷, 7/n for 3 ≤ n ≤ 10⁷, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].</p>
+* Formally verified finite results (§7.1, §7.2): <strong>Erdős–Straus and Sierpiński for all n ≤ 10⁸</strong>, 6/n for n ≤ 10⁷, 7/n for 3 ≤ n ≤ 10⁷, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].</p>
 <p><strong>Proved, using standard sieve theorems as cited inputs.</strong>
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
 * E_k(N) ≍ N/(log N)^{3/2} for k = 4, 5, 7 (Theorem 4.2).
@@ -721,6 +738,10 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <tr>
 <td><code>forced.py</code>, <code>forced2.py</code></td>
 <td>forced-certificate frontier (§7.1)</td>
+</tr>
+<tr>
+<td><code>genhier.py</code>, <code>certlib.py</code></td>
+<td>hierarchical tables and class-wise certificates (§7.3)</td>
 </tr>
 <tr>
 <td><code>tablegen.py</code>, <code>genbig2.py</code></td>
