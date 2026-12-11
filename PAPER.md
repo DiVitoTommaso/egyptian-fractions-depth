@@ -28,7 +28,7 @@ We also report three further results:
 * After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are **approximately independent**. Without the conditioning they are correlated by a factor of up to 120.
 * The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n < 3·10⁴.
 
-Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁷, Sierpiński for all n ≤ 20 000, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
+Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁷, Sierpiński for all n ≤ 10⁸ (through a kernel-checked sharp Sierpiński theorem mod 2520 and mod 27 720), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
 
 ---
 
@@ -359,13 +359,46 @@ For N = 10⁷ this takes 71 429 certificates instead of 10⁷, and the kernel ch
 
 **Why finite certificates cannot simply be extended.** A certificate whose divisors are forced by congruences of p (for example q | x_t ⇔ p ≡ −(4t+3) (mod q)) is a polynomial identity on a residue class. By Mordell's theorem such certificates can never cover the square classes mod 840, so Theorem 4.5 is already optimal for them. Every prime in a square class is solved by an *unforced* divisor, a prime factor of some x_t that happens to lie in a good class. A general proof must therefore show that among x₀, …, x_T some x_t has such a factor. That is a simultaneous sieve on T + 1 consecutive integers, the lower-bound counterpart of Theorem 5.2.
 
+### 7.2 Sharp theorems from symbolic tables
+
+`Table.lean` turns a congruence certificate into a theorem about a **whole residue class**, for any k and M. Write p = P + Mj and x = X + Qj, with kX = P + r and kQ = M. Then kx = p + r, so k/p = 1/x + r/(px).
+
+A *template* is a divisor of px that is linear in j:
+* 1, p, x;
+* a fixed d with d | X and d | Q;
+* dp;
+* x/d.
+
+If two templates u, v have r dividing both the constant term and the j-coefficient of u + v, then r | u + v for **every** j, and Rav's criterion gives a representation. The checker `chk` verifies a table with one entry per residue class mod M. Its soundness theorem `rep_of_chk` is proved once for all k and M: every n coprime to M whose class is not in the exceptional list E is representable. `TableReduce.lean` then reduces "every 2 ≤ n ≤ N" to the primes, the table, and explicit certificates for the classes in E (`genbig2.py`). The tables are produced by `tablegen.py`.
+
+Kernel-checked results (standard axioms only):
+
+| Lean name | Statement |
+|---|---|
+| `Tab4_840.sharp` | 4/n representable for n coprime to 840 outside the 6 square classes: an **independent proof** of Theorem 4.5 |
+| `Tab5_2520.sharp` | **Sharp Sierpiński:** 5/n representable for every n coprime to 2520 with n mod 2520 ∉ {1, 1261} |
+| `Tab5_27720.sharp` | the same mod 27 720, with 12 exceptional classes |
+| `Tab6_27720.sharp`, `Tab7_27720.sharp` | the same for k = 6 (132 classes) and k = 7 (72 classes) |
+| `Big5.rep_le_N` | **Sierpiński: 5/n is a sum of three unit fractions for every 2 ≤ n ≤ 10⁸** |
+| `Big6.rep_le_N` | 6/n for every 2 ≤ n ≤ 10⁷ |
+| `Big7.rep_le_N` | 7/n for every 3 ≤ n ≤ 10⁷ (7/2 > 3 is impossible) |
+
+By construction, the certificate used for a class in `Tab5_2520` has x = (n + r)/5 with r < 15, so x ∈ {x₀, x₀ + 1, x₀ + 2}. This is the Sierpiński analogue of Theorem 4.5. The Lean statement itself asserts only that a representation exists.
+
+**The shape of the obstruction.** For k = 4 the table generator recovers exactly Mordell's six square classes mod 840, with or without the x/d template and up to depth 3. For k = 5 the picture is different:
+* the squares are **not** the obstruction: 17 of the 18 unit squares mod 2520 are covered, while 1261 (≡ 1 mod 315, ≡ 5 mod 8) is not a square and is not covered;
+* when the modulus is refined by a new prime q ∈ {11, 13}, about 70 % of the lifts of an exceptional class survive, and the surviving residues mod q mix quadratic residues and non-residues.
+
+So for k ≥ 5 the frontier of congruence certificates has no quadratic-character structure. This also explains why a single table reaches 10⁸ for Sierpiński but stops at Mordell's modulus for Erdős–Straus.
+
 ## 8. Summary and open directions
 
 **Proved.**
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
-* Formally verified finite results (§7.1): **Erdős–Straus for all n ≤ 10⁷**, Sierpiński for all n ≤ 20 000, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
+* Sharp Sierpiński (§7.2): 5/n is representable for every n coprime to 2520 outside two classes mod 2520, kernel-checked through a general table-soundness theorem valid for every k.
+* Formally verified finite results (§7.1, §7.2): **Erdős–Straus for all n ≤ 10⁷, Sierpiński for all n ≤ 10⁸**, 6/n for n ≤ 10⁷, 7/n for 3 ≤ n ≤ 10⁷, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
 
 **Proved, using standard sieve theorems as cited inputs.**
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
@@ -409,6 +442,7 @@ For N = 10⁷ this takes 71 429 certificates instead of 10⁷, and the kernel ch
 | `typeI.py` | type-I family and combined depth (§5) |
 | `gencerts.py`, `genexact.py`, `genbig.py` | Lean certificate generators (§7.1) |
 | `forced.py`, `forced2.py` | forced-certificate frontier (§7.1) |
+| `tablegen.py`, `genbig2.py` | symbolic tables and certificates for sharp theorems (§7.2) |
 | `depth_t.py`, `condind.py` | correlation and independence statistics of §5 |
 | `fastdepth/main.rs` | exact d₄(p) for all p ≤ 10¹⁰ (Rust) |
 | `certificates.txt` | explicit solutions for record primes, e.g. 4/118801 = 1/29715 + 1/59875704 + 1/84724121160 |

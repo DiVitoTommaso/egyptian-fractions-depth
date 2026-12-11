@@ -10,3 +10,13 @@ import Egyptlean.Exact11
 import Egyptlean.Exact13
 import Egyptlean.Reduce
 import Egyptlean.ESBig
+import Egyptlean.Table
+import Egyptlean.TableReduce
+import Egyptlean.Tab4_840
+import Egyptlean.Tab5_2520
+import Egyptlean.Tab5_27720
+import Egyptlean.Tab6_27720
+import Egyptlean.Tab7_27720
+import Egyptlean.Big5
+import Egyptlean.Big6
+import Egyptlean.Big7
