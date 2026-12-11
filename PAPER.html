@@ -24,7 +24,7 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <li>After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are <strong>approximately independent</strong>. Without the conditioning they are correlated by a factor of up to 120.</li>
 <li>The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n &lt; 3·10⁴.</li>
 </ul>
-<p>Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus and Sierpiński for all n ≤ 20 000, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
+<p>Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁷, Sierpiński for all n ≤ 20 000, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
 <hr />
 <h2>1. Introduction</h2>
 <p>For k ≥ 4 and n &gt; k, consider</p>
@@ -555,8 +555,12 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 </thead>
 <tbody>
 <tr>
+<td><code>ESBig.es_le_N</code></td>
+<td><strong>Erdős–Straus for every 2 ≤ n ≤ 10⁷</strong></td>
+</tr>
+<tr>
 <td><code>Certs4.all_rep</code></td>
-<td>Erdős–Straus: 4/n is a sum of three unit fractions for every 2 ≤ n ≤ 20 000</td>
+<td>Erdős–Straus for every 2 ≤ n ≤ 20 000 (direct certificates)</td>
 </tr>
 <tr>
 <td><code>Certs5.all_rep</code></td>
@@ -585,13 +589,23 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 </tbody>
 </table>
 <p>The certificates are produced by <code>gencerts.py</code> and <code>genexact.py</code>. The ranges are limited only by compile time: 20 000 certificates take about 2 minutes.</p>
+<p><strong>Theorems as compression of certificates.</strong> <code>ESBig.es_le_N</code> combines the general theorems with the kernel.
+* By <code>Egypt.es_upto</code> (in <code>Reduce.lean</code>), it is enough to treat a prime factor p of n: a representation of 4/p gives one of 4/(pm), by <code>rep_mul</code>.
+* The primes 2, 3, 5, 7 are explicit. Every other prime outside the six square classes mod 840 is covered by <code>mordell_sharp</code>.
+* Only the n ≤ N in the square classes need certificates, about N/140 of them. These are checked along the six progressions mod 840 by <code>okAP</code>.</p>
+<p>For N = 10⁷ this takes 71 429 certificates instead of 10⁷, and the kernel checks them in about 4 minutes.</p>
+<p><strong>The forced-certificate frontier.</strong> <code>forced.py</code> decides, for every residue class of p mod M, whether a representation at depth ≤ T is forced by congruences alone. It uses only divisors of p·x_t that are determined by p mod M.
+* <strong>k = 4, M = 840, T = 1:</strong> it recovers <strong>exactly</strong> Mordell's six square classes.
+* <strong>k = 4, M = 120 120 = 840·11·13, T ≤ 5:</strong> 333 classes remain. All 180 square classes are among them, and no square class is ever covered, as Mordell's theorem requires. This is a falsification test the search passes. The other 153 remain uncovered even when the type-I family is added, so adding primes to the modulus does not enlarge the frontier for free.
+* <strong>k = 5 (Sierpiński):</strong> the uncovered fraction of unit classes is 1.15 % at depth ≤ 1 (M = 720 720), 0.23 % at depth ≤ 2, and 0.073 % at depth ≤ 3 (M = 13 693 680). Unlike k = 4, the uncovered classes are <strong>not</strong> all squares, so Sierpiński's obstruction has a different shape from Mordell's.
+* For every computed depth, every prime of larger depth found by brute force lies in an uncovered class, with <strong>0 violations</strong>.</p>
 <p><strong>Why finite certificates cannot simply be extended.</strong> A certificate whose divisors are forced by congruences of p (for example q | x_t ⇔ p ≡ −(4t+3) (mod q)) is a polynomial identity on a residue class. By Mordell's theorem such certificates can never cover the square classes mod 840, so Theorem 4.5 is already optimal for them. Every prime in a square class is solved by an <em>unforced</em> divisor, a prime factor of some x_t that happens to lie in a good class. A general proof must therefore show that among x₀, …, x_T some x_t has such a factor. That is a simultaneous sieve on T + 1 consecutive integers, the lower-bound counterpart of Theorem 5.2.</p>
 <h2>8. Summary and open directions</h2>
 <p><strong>Proved.</strong>
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
-* Formally verified finite results (§7.1): Erdős–Straus and Sierpiński for all n ≤ 20 000, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].</p>
+* Formally verified finite results (§7.1): <strong>Erdős–Straus for all n ≤ 10⁷</strong>, Sierpiński for all n ≤ 20 000, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].</p>
 <p><strong>Proved, using standard sieve theorems as cited inputs.</strong>
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
 * E_k(N) ≍ N/(log N)^{3/2} for k = 4, 5, 7 (Theorem 4.2).
@@ -648,8 +662,12 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <td>type-I family and combined depth (§5)</td>
 </tr>
 <tr>
-<td><code>gencerts.py</code>, <code>genexact.py</code></td>
+<td><code>gencerts.py</code>, <code>genexact.py</code>, <code>genbig.py</code></td>
 <td>Lean certificate generators (§7.1)</td>
+</tr>
+<tr>
+<td><code>forced.py</code>, <code>forced2.py</code></td>
+<td>forced-certificate frontier (§7.1)</td>
 </tr>
 <tr>
 <td><code>depth_t.py</code>, <code>condind.py</code></td>

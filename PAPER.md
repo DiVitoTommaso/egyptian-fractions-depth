@@ -28,7 +28,7 @@ We also report three further results:
 * After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are **approximately independent**. Without the conditioning they are correlated by a factor of up to 120.
 * The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n < 3·10⁴.
 
-Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus and Sierpiński for all n ≤ 20 000, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
+Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁷, Sierpiński for all n ≤ 20 000, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
 
 ---
 
@@ -332,7 +332,8 @@ A certified checker (`Checker.lean`, `NoRep.lean`) turns computations into Lean 
 
 | Lean name | Statement |
 |---|---|
-| `Certs4.all_rep` | Erdős–Straus: 4/n is a sum of three unit fractions for every 2 ≤ n ≤ 20 000 |
+| `ESBig.es_le_N` | **Erdős–Straus for every 2 ≤ n ≤ 10⁷** |
+| `Certs4.all_rep` | Erdős–Straus for every 2 ≤ n ≤ 20 000 (direct certificates) |
 | `Certs5.all_rep` | Sierpiński: the same for 5/n, 2 ≤ n ≤ 20 000 |
 | `Exact8.exact_set` | for 9 ≤ n ≤ 3000: 8/n is representable **iff** n ∉ {11, 17, 131, 241} |
 | `Exact9.exact_set` | for 10 ≤ n ≤ 3000: iff n ∉ {11, 19} |
@@ -342,6 +343,20 @@ A certified checker (`Checker.lean`, `NoRep.lean`) turns computations into Lean 
 
 The certificates are produced by `gencerts.py` and `genexact.py`. The ranges are limited only by compile time: 20 000 certificates take about 2 minutes.
 
+
+**Theorems as compression of certificates.** `ESBig.es_le_N` combines the general theorems with the kernel.
+* By `Egypt.es_upto` (in `Reduce.lean`), it is enough to treat a prime factor p of n: a representation of 4/p gives one of 4/(pm), by `rep_mul`.
+* The primes 2, 3, 5, 7 are explicit. Every other prime outside the six square classes mod 840 is covered by `mordell_sharp`.
+* Only the n ≤ N in the square classes need certificates, about N/140 of them. These are checked along the six progressions mod 840 by `okAP`.
+
+For N = 10⁷ this takes 71 429 certificates instead of 10⁷, and the kernel checks them in about 4 minutes.
+
+**The forced-certificate frontier.** `forced.py` decides, for every residue class of p mod M, whether a representation at depth ≤ T is forced by congruences alone. It uses only divisors of p·x_t that are determined by p mod M.
+* **k = 4, M = 840, T = 1:** it recovers **exactly** Mordell's six square classes.
+* **k = 4, M = 120 120 = 840·11·13, T ≤ 5:** 333 classes remain. All 180 square classes are among them, and no square class is ever covered, as Mordell's theorem requires. This is a falsification test the search passes. The other 153 remain uncovered even when the type-I family is added, so adding primes to the modulus does not enlarge the frontier for free.
+* **k = 5 (Sierpiński):** the uncovered fraction of unit classes is 1.15 % at depth ≤ 1 (M = 720 720), 0.23 % at depth ≤ 2, and 0.073 % at depth ≤ 3 (M = 13 693 680). Unlike k = 4, the uncovered classes are **not** all squares, so Sierpiński's obstruction has a different shape from Mordell's.
+* For every computed depth, every prime of larger depth found by brute force lies in an uncovered class, with **0 violations**.
+
 **Why finite certificates cannot simply be extended.** A certificate whose divisors are forced by congruences of p (for example q | x_t ⇔ p ≡ −(4t+3) (mod q)) is a polynomial identity on a residue class. By Mordell's theorem such certificates can never cover the square classes mod 840, so Theorem 4.5 is already optimal for them. Every prime in a square class is solved by an *unforced* divisor, a prime factor of some x_t that happens to lie in a good class. A general proof must therefore show that among x₀, …, x_T some x_t has such a factor. That is a simultaneous sieve on T + 1 consecutive integers, the lower-bound counterpart of Theorem 5.2.
 
 ## 8. Summary and open directions
@@ -350,7 +365,7 @@ The certificates are produced by `gencerts.py` and `genexact.py`. The ranges are
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
-* Formally verified finite results (§7.1): Erdős–Straus and Sierpiński for all n ≤ 20 000, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
+* Formally verified finite results (§7.1): **Erdős–Straus for all n ≤ 10⁷**, Sierpiński for all n ≤ 20 000, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
 
 **Proved, using standard sieve theorems as cited inputs.**
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
@@ -392,7 +407,8 @@ The certificates are produced by `gencerts.py` and `genexact.py`. The ranges are
 | `predictor.py` | failing configurations; the comparison of §3.1 |
 | `charcover.py` | odd-character configurations for Theorem 4.3 |
 | `typeI.py` | type-I family and combined depth (§5) |
-| `gencerts.py`, `genexact.py` | Lean certificate generators (§7.1) |
+| `gencerts.py`, `genexact.py`, `genbig.py` | Lean certificate generators (§7.1) |
+| `forced.py`, `forced2.py` | forced-certificate frontier (§7.1) |
 | `depth_t.py`, `condind.py` | correlation and independence statistics of §5 |
 | `fastdepth/main.rs` | exact d₄(p) for all p ≤ 10¹⁰ (Rust) |
 | `certificates.txt` | explicit solutions for record primes, e.g. 4/118801 = 1/29715 + 1/59875704 + 1/84724121160 |

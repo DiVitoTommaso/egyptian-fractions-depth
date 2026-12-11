@@ -8,3 +8,5 @@ import Egyptlean.Exact9
 import Egyptlean.Exact10
 import Egyptlean.Exact11
 import Egyptlean.Exact13
+import Egyptlean.Reduce
+import Egyptlean.ESBig
