@@ -51,3 +51,4 @@ import Egyptlean.Depth0_28
 import Egyptlean.Depth0_29
 import Egyptlean.Depth0_30
 import Egyptlean.DepthZero
+import Egyptlean.HardClasses

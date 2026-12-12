@@ -14,7 +14,7 @@ Our main result, Theorem 3.1, is an **exact local criterion for depth 0**. It is
 * **Unconditionally,** it classifies the residue classes mod k in which every prime has depth 0 (Corollary 3.2).
 * **Assuming Dickson's prime-pairs conjecture,** every other class contains infinitely many primes of positive depth (Corollary 3.3). Unconditionally, this holds whenever the class admits an odd quadratic character (Theorem 4.3).
 
-For 22 values of k, including composite ones, the predicted and observed sets of hard classes agree exactly on all primes up to 10⁶ or 3·10⁵.
+For 27 values of k, including composite ones, the predicted and observed sets of hard classes agree exactly on all primes up to 10⁶, 3·10⁵ or 2·10⁷. For 5 ≤ k ≤ 30 the split into easy and hard classes is machine-checked in Lean.
 
 For k = 4, 5, 7 (including the Erdős–Straus and Sierpiński cases) we prove more:
 * an **exact description** of the primes of positive depth (machine-checked for k = 4);
@@ -95,7 +95,7 @@ Only finitely many configurations matter. The exponent of each q ∈ S can be ca
 
 **Corollary 3.2 (unconditional classification of easy classes).** If no configuration with r ≡ −c (mod k) is failing, then **every** prime p ≡ c (mod k) with p > 2k has depth 0.
 
-*Kernel-checked for every k ≤ 30.* For each k from 5 to 30 and each easy class c, `Depth0_<k>.class<c>` states: for every n ≡ c (mod k) coprime to an explicit modulus M (at most 870), k/n = 1/((n + r)/k) + 1/y + 1/z, with the first denominator fixed to x₀. For a prime n this is depth 0. The proof is a depth-0 table along the class (`DepthZero.lean`: `chkS0`, `depth0_of_table`), whose entries are exactly the prime-shape pairs of Theorem 3.1(1). For every k ≤ 30 the classes whose table does not close with M ≤ 150 000 are exactly the hard classes predicted by Theorem 3.1 (`gendepth0.py`).
+*Kernel-checked for every k ≤ 30.* For each k from 5 to 30 and each easy class c, `Depth0_<k>.class<c>` states: for every n ≡ c (mod k) coprime to an explicit modulus M (at most 870), k/n = 1/((n + r)/k) + 1/y + 1/z, with the first denominator fixed to x₀. For a prime n this is depth 0. The proof is a depth-0 table along the class (`DepthZero.lean`: `chkS0`, `depth0_of_table`), whose entries are exactly the prime-shape pairs of Theorem 3.1(1). For every k ≤ 30 the classes whose table does not close with M ≤ 150 000 are exactly the hard classes predicted by Theorem 3.1 (`gendepth0.py`). Conversely, each of the 175 hard classes with 5 ≤ k ≤ 30 has a kernel-checked witness: a prime p in the class with depth ≥ 1 (`HardClasses.lean`, from `shape_nec` with the trivial decomposition x = x·1; the witnesses are the smallest ones found by `hardcheck.py`). So for 5 ≤ k ≤ 30 the split of the classes mod k into easy (every prime p ∤ M has depth 0) and hard (some prime has positive depth) is **fully machine-checked**.
 
 **Corollary 3.3 (hard classes, assuming Dickson).** Suppose the configuration (s, m₀) is failing. Assume Dickson's conjecture for the pair of linear forms (m, k·s·m − r), with m ≡ m₀ (mod 2r) and v_q(m) = 0 for q ∈ S. Then infinitely many primes in the class have positive depth.
 *Proof.* The pair is admissible. For a prime ℓ ∤ 2r, at most two residues of m mod ℓ are excluded, so one remains, and the case ℓ | k is automatic. Now apply Theorem 3.1(2). ∎
@@ -129,12 +129,13 @@ For example, for k = 7 and r = 5, the number x is even and x ≡ 3p (mod 5). The
 | 23 | all classes except {11, 15, 17, 19, 20, 21, 22} | identical |
 | 24 | {1, 5, 7, 11, 13, 17} | identical |
 | 30 | {1, 7, 11, 13, 17, 19, 23} | identical |
-| 25 | {1, 2, 3, 4, 6, 7, 9, 11, 13, 14, 16, 17, 18, 19, 21} | not tested by brute force |
-| 26 | {1, 3, 5, 7, 9, 11, 15, 19, 21} | not tested by brute force |
-| 27 | {1, 2, 4, 5, 7, 8, 10, 11, 14, 17, 19} | not tested by brute force |
-| 28 | {1, 3, 5, 9, 11, 13, 15, 17, 19, 23, 25} | not tested by brute force |
-| 29 | all classes except {14, 16, 19, 20, 23, 24, 26, 27, 28} | not tested by brute force |
+| 25 | {1, 2, 3, 4, 6, 7, 9, 11, 13, 14, 16, 17, 18, 19, 21} | identical |
+| 26 | {1, 3, 5, 7, 9, 11, 15, 19, 21} | identical |
+| 27 | {1, 2, 4, 5, 7, 8, 10, 11, 14, 17, 19} | identical |
+| 28 | {1, 3, 5, 9, 11, 13, 15, 17, 19, 23, 25} | identical |
+| 29 | all classes except {14, 16, 19, 20, 23, 24, 26, 27, 28} | identical |
 
+* For k = 25–29 the brute-force check covers all primes p ≤ 2·10⁷ (`hardcheck.py`), so the prediction is exact for 27 values of k.
 * Across all positive-depth primes there are **no violations** of Theorem 3.1(1).
 * For six failing configurations that were absent from the data (s ∈ {32, 64}, k ∈ {17, 23}), a direct search found prime pairs, for example k = 17, s = 64, m = 619, p = 673 457. Brute force confirms positive depth (1 to 3) in every case.
 
@@ -538,7 +539,7 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 **Proved assuming Dickson's conjecture.** The remaining hard classes contain infinitely many primes of positive depth (Corollary 3.3).
 
 **Strongly supported by data.**
-* The class-level prediction is exact for 22 values of k.
+* The class-level prediction is exact for 27 values of k (and machine-checked for 5 ≤ k ≤ 30).
 * An asymptotic E_k(N) ~ C_k · N/(log N)^{3/2}, beyond the order of magnitude proved in Theorem 4.2.
 * Local–global independence across depths (Conjecture 5.1).
 * The half-dimensional law #{p ≤ N : d₄(p) ≥ T} ≍_T N/(log N)^{1+T/2} (Conjecture 5.4; within 3 % for T ≤ 6 on all primes up to 10¹⁰).
