@@ -1,6 +1,15 @@
 """Shared helpers: factorisation by trial division and a certificate k/n = 1/x+1/y+1/z."""
 import math
-SP = [p for p in range(2, 40000) if all(p % q for q in range(2, int(p ** .5) + 1))]
+def _sieve(n):
+    b = bytearray([1]) * (n + 1)
+    b[0] = b[1] = 0
+    for i in range(2, int(n ** .5) + 1):
+        if b[i]:
+            b[i * i::i] = bytearray(len(b[i * i::i]))
+    return [i for i in range(n + 1) if b[i]]
+
+
+SP = _sieve(200000)
 def fac(n):
     f = {}
     for p in SP:

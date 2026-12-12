@@ -22,3 +22,5 @@ import Egyptlean.Big6
 import Egyptlean.Big7
 import Egyptlean.Table2
 import Egyptlean.ESHier
+import Egyptlean.Stewart
+import Egyptlean.Shape

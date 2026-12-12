@@ -56,6 +56,7 @@ inductive Tm where
   | dv (d : ℕ)
   | dp (d : ℕ)
   | xd (d : ℕ)
+  | pxd (d : ℕ)
   deriving DecidableEq, Repr
 
 /-- constant term (j = 0) -/
@@ -66,20 +67,28 @@ def Tm.al (P X : ℕ) : Tm → ℕ
   | .dv d => d
   | .dp d => d * P
   | .xd d => X / d
+  | .pxd d => P * (X / d)
 
 /-- coefficient of j -/
-def Tm.be (M Q : ℕ) : Tm → ℕ
+def Tm.be (P X M Q : ℕ) : Tm → ℕ
   | .one => 0
   | .pp => M
   | .xx => Q
   | .dv _ => 0
   | .dp d => d * M
   | .xd d => Q / d
+  | .pxd d => P * (Q / d) + M * (X / d)
+
+/-- coefficient of j² -/
+def Tm.ga (M Q : ℕ) : Tm → ℕ
+  | .pxd d => M * (Q / d)
+  | _ => 0
 
 def Tm.ok (X Q : ℕ) : Tm → Bool
   | .dv d => 0 < d && X % d == 0 && Q % d == 0
   | .dp d => 0 < d && X % d == 0 && Q % d == 0
   | .xd d => 0 < d && X % d == 0 && Q % d == 0
+  | .pxd d => 0 < d && X % d == 0 && Q % d == 0
   | _ => true
 
 def Tm.val (p x : ℕ) : Tm → ℕ
@@ -89,19 +98,30 @@ def Tm.val (p x : ℕ) : Tm → ℕ
   | .dv d => d
   | .dp d => d * p
   | .xd d => x / d
+  | .pxd d => p * (x / d)
 
 theorem Tm.val_lin (t : Tm) (P X M Q j : ℕ) (h : t.ok X Q = true) :
-    t.val (P + M * j) (X + Q * j) = t.al P X + t.be M Q * j := by
+    t.val (P + M * j) (X + Q * j) = t.al P X + t.be P X M Q * j + t.ga M Q * (j * j) := by
   cases t with
   | xd d =>
     simp only [Tm.ok, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
     obtain ⟨⟨hd, hX⟩, hQ⟩ := h
     obtain ⟨a, rfl⟩ := Nat.dvd_of_mod_eq_zero hX
     obtain ⟨b, rfl⟩ := Nat.dvd_of_mod_eq_zero hQ
-    simp only [Tm.val, Tm.al, Tm.be]
+    simp only [Tm.val, Tm.al, Tm.be, Tm.ga]
     rw [show d * a + d * b * j = d * (a + b * j) by ring, Nat.mul_div_cancel_left _ hd,
       Nat.mul_div_cancel_left _ hd, Nat.mul_div_cancel_left _ hd]
-  | _ => simp [Tm.val, Tm.al, Tm.be]; try ring
+    ring
+  | pxd d =>
+    simp only [Tm.ok, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+    obtain ⟨⟨hd, hX⟩, hQ⟩ := h
+    obtain ⟨a, rfl⟩ := Nat.dvd_of_mod_eq_zero hX
+    obtain ⟨b, rfl⟩ := Nat.dvd_of_mod_eq_zero hQ
+    simp only [Tm.val, Tm.al, Tm.be, Tm.ga]
+    rw [show d * a + d * b * j = d * (a + b * j) by ring, Nat.mul_div_cancel_left _ hd,
+      Nat.mul_div_cancel_left _ hd, Nat.mul_div_cancel_left _ hd]
+    ring
+  | _ => simp [Tm.val, Tm.al, Tm.be, Tm.ga]; try ring
 
 theorem Tm.val_dvd (t : Tm) (P X M Q j : ℕ) (h : t.ok X Q = true) :
     t.val (P + M * j) (X + Q * j) ∣ (P + M * j) * (X + Q * j) := by
@@ -122,6 +142,9 @@ theorem Tm.val_dvd (t : Tm) (P X M Q j : ℕ) (h : t.ok X Q = true) :
   | xd d =>
     simp only [Tm.ok, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
     exact Dvd.dvd.mul_left (Nat.div_dvd_of_dvd (dx d h.1.2 h.2)) _
+  | pxd d =>
+    simp only [Tm.ok, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+    exact Nat.mul_dvd_mul_left _ (Nat.div_dvd_of_dvd (dx d h.1.2 h.2))
 
 theorem Tm.val_pos (t : Tm) (P M j : ℕ) (X Q : ℕ) (hp : 0 < P + M * j) (hx : 0 < X + Q * j)
     (h : t.ok X Q = true) : 0 < t.val (P + M * j) (X + Q * j) := by
@@ -140,18 +163,24 @@ theorem Tm.val_pos (t : Tm) (P M j : ℕ) (X Q : ℕ) (hp : 0 < P + M * j) (hx :
     have hdx : d ∣ X + Q * j := Nat.dvd_add (Nat.dvd_of_mod_eq_zero h.1.2)
       (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h.2) _)
     exact Nat.div_pos (Nat.le_of_dvd hx hdx) h.1.1
+  | pxd d =>
+    simp only [Tm.ok, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+    have hdx : d ∣ X + Q * j := Nat.dvd_add (Nat.dvd_of_mod_eq_zero h.1.2)
+      (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h.2) _)
+    exact Nat.mul_pos hp (Nat.div_pos (Nat.le_of_dvd hx hdx) h.1.1)
 
 /-- Check one class p ≡ P (mod M) at shift r with templates a, b. -/
 def okE (k M P X Q r : ℕ) (a b : Tm) : Bool :=
   0 < P && k * X == P + r && k * Q == M && a.ok X Q && b.ok X Q &&
-    (a.al P X + b.al P X) % r == 0 && (a.be M Q + b.be M Q) % r == 0
+    (a.al P X + b.al P X) % r == 0 && (a.be P X M Q + b.be P X M Q) % r == 0 &&
+    (a.ga M Q + b.ga M Q) % r == 0
 
 def okEntry (k M P r : ℕ) (a b : Tm) : Bool := okE k M P ((P + r) / k) (M / k) r a b
 
 theorem okE_sound (k M P X Q r : ℕ) (a b : Tm) (h : okE k M P X Q r a b = true) (j : ℕ) :
     EgRep k (P + M * j) := by
   simp only [okE, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨hP, hX⟩, hQ⟩, ha⟩, hb⟩, hal⟩, hbe⟩ := h
+  obtain ⟨⟨⟨⟨⟨⟨⟨hP, hX⟩, hQ⟩, ha⟩, hb⟩, hal⟩, hbe⟩, hga⟩ := h
   have hp : 0 < P + M * j := by omega
   have hx : 0 < X + Q * j := by
     rcases Nat.eq_zero_or_pos X with h0 | h0
@@ -164,11 +193,14 @@ theorem okE_sound (k M P X Q r : ℕ) (a b : Tm) (h : okE k M P X Q r a b = true
   · exact a.val_dvd P X M Q j ha
   · exact b.val_dvd P X M Q j hb
   · rw [a.val_lin P X M Q j ha, b.val_lin P X M Q j hb]
-    have e : a.al P X + a.be M Q * j + (b.al P X + b.be M Q * j) =
-        (a.al P X + b.al P X) + (a.be M Q + b.be M Q) * j := by ring
+    have e : a.al P X + a.be P X M Q * j + a.ga M Q * (j * j) +
+        (b.al P X + b.be P X M Q * j + b.ga M Q * (j * j)) =
+        (a.al P X + b.al P X) + (a.be P X M Q + b.be P X M Q) * j +
+          (a.ga M Q + b.ga M Q) * (j * j) := by ring
     rw [e]
-    exact Nat.dvd_add (Nat.dvd_of_mod_eq_zero hal)
-      (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero hbe) _)
+    exact Nat.dvd_add (Nat.dvd_add (Nat.dvd_of_mod_eq_zero hal)
+      (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero hbe) _))
+      (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero hga) _)
 
 theorem okEntry_sound (k M P r : ℕ) (a b : Tm) (h : okEntry k M P r a b = true) (j : ℕ) :
     EgRep k (P + M * j) := okE_sound k M P _ _ r a b h j

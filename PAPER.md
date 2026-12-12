@@ -28,7 +28,7 @@ We also report three further results:
 * After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are **approximately independent**. Without the conditioning they are correlated by a factor of up to 120.
 * The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n < 3·10⁴.
 
-Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10⁸ (through a kernel-checked sharp Sierpiński theorem mod 2520 and mod 27 720), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
+Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
 
 ---
 
@@ -88,6 +88,8 @@ A configuration is **failing** if a > 1 and no u, v ∈ 𝒟 satisfy u + v ≡ 0
 2. If the configuration of p is failing and m is 1 or a prime, then d_k(p) ≥ 1.
 
 *Proof.* Every divisor of b has the form d·p^e·t with d | s/g and t | m. Here p does not divide x, because x < p, and m is coprime to s. The divisors of m always include 1 and m, so the residues mod a of the divisors of b contain 𝒟. Part (1) then follows from Rav's criterion, direction (⇐). If m is 1 or prime, the divisor residues are *exactly* 𝒟, and part (2) follows from direction (⇒), which applies because gcd(a, b) = 1. ∎
+
+*Machine-checked for every k: `shape_suff` (part 1) and `shape_nec` (part 2). The formal version has weaker hypotheses: part (2) needs only p prime, 0 < r < p, x = s·m with gcd(m, r) = 1, and m = 1 or prime; neither x < p nor gcd(m, s) = 1 is used. `depth73` is an instance: d₄(73) ≥ 1.*
 
 Only finitely many configurations matter. The exponent of each q ∈ S can be capped, because powers of q mod a are eventually periodic, and m only matters through its class mod 2r.
 
@@ -377,14 +379,14 @@ Kernel-checked results (standard axioms only):
 | Lean name | Statement |
 |---|---|
 | `Tab4_840.sharp` | 4/n representable for n coprime to 840 outside the 6 square classes: an **independent proof** of Theorem 4.5 |
-| `Tab5_2520.sharp` | **Sharp Sierpiński:** 5/n representable for every n coprime to 2520 with n mod 2520 ∉ {1, 1261} |
+| `Tab5_2520.sharp` | 5/n representable for every n coprime to 2520 with n mod 2520 ∉ {1, 1261} (weaker than Stewart's theorem, §7.4) |
 | `Tab5_27720.sharp` | the same mod 27 720, with 12 exceptional classes |
 | `Tab6_27720.sharp`, `Tab7_27720.sharp` | the same for k = 6 (132 classes) and k = 7 (72 classes) |
 | `Big5.rep_le_N` | **Sierpiński: 5/n is a sum of three unit fractions for every 2 ≤ n ≤ 10⁸** |
 | `Big6.rep_le_N` | 6/n for every 2 ≤ n ≤ 10⁷ |
 | `Big7.rep_le_N` | 7/n for every 3 ≤ n ≤ 10⁷ (7/2 > 3 is impossible) |
 
-By construction, the certificate used for a class in `Tab5_2520` has x = (n + r)/5 with r < 15, so x ∈ {x₀, x₀ + 1, x₀ + 2}. This is the Sierpiński analogue of Theorem 4.5. The Lean statement itself asserts only that a representation exists.
+By construction, the certificate used for a class in `Tab5_2520` has x = (n + r)/5 with r < 15, so x ∈ {x₀, x₀ + 1, x₀ + 2}. The Lean statement itself asserts only that a representation exists. **This is not new as a covering result:** Stewart (1964) proved that 5/n is representable for every n ≢ 1 (mod 278460), which is stronger. §7.4 reproduces his theorem in Lean.
 
 **The shape of the obstruction.** For k = 4 the table generator recovers exactly Mordell's six square classes mod 840, with or without the x/d template and up to depth 3. For k = 5 the picture is different:
 * the squares are **not** the obstruction: 17 of the 18 unit squares mod 2520 are covered, while 1261 (≡ 1 mod 315, ≡ 5 mod 8) is not a square and is not covered;
@@ -411,14 +413,30 @@ The kernel-checked theorem `ESHier.es_le_N` states that **Erdős–Straus holds 
 
 A consistency check is independent of Lean: of the 185 686 primes p ≤ 4·10⁸ with d₄(p) ≥ 2, the 147 078 that lie in covered classes all have exact depth (computed by the Rust engine) within the bound the table guarantees, with **0 exceptions**.
 
+### 7.4 Stewart's theorem, kernel-checked, and Sierpiński to 10¹⁰
+
+Stewart [St64] proved, by polynomial identities, that 5/n is a sum of three unit fractions for every n ≢ 1 (mod 278460), with 278460 = 4·9·5·7·13·17. He also verified the conjecture for all n ≤ 1 057 438 801. The table method reproduces this theorem.
+
+The two exceptional classes of `Tab5_2520` are refined by 13·17 to the modulus 556 920, using `chkS`. With the linear templates and depth ≤ 300, six sub-classes remain:
+* n ≡ 1 (mod 278460), Stewart's class, in two lifts;
+* two more classes mod 278460, 98281 and 114661, in two lifts each.
+
+These last four are covered by one **quadratic** template, p·(x/7), at shift r = 34: 34 divides 1 + p·x/7 identically in j. `Table.lean` therefore allows templates of degree 2 in j (`Tm.pxd`, with a third coefficient `Tm.ga` in the criterion). With it, the uncovered set is **exactly Stewart's class**.
+
+Kernel-checked theorems (standard axioms only):
+* `Stewart.stewart`: for every n ≥ 2 with n mod 278460 ≠ 1, 5/n is a sum of three unit fractions. The proof inducts on n through a prime factor, using the base table mod 2520, the two sub-tables, and explicit representations for the primes 2, 3, 5, 7, 13, 17.
+* `Stewart.sierpinski_le_N`: **Sierpiński's conjecture holds for every 2 ≤ n ≤ 10¹⁰**. Only n ≡ 1 (mod 278460) need certificates: 35 912 of them, checked in 100 sub-classes mod 278460·100 by `okCls`.
+
+As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational bound. Larger computations, not formally verified, may exist.
+
 ## 8. Summary and open directions
 
 **Proved.**
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
-* Sharp Sierpiński (§7.2): 5/n is representable for every n coprime to 2520 outside two classes mod 2520, kernel-checked through a general table-soundness theorem valid for every k.
-* Formally verified finite results (§7.1, §7.2): **Erdős–Straus and Sierpiński for all n ≤ 10⁸**, 6/n for n ≤ 10⁷, 7/n for 3 ≤ n ≤ 10⁷, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
+* A general table-soundness theorem in Lean, valid for every k, turning congruence certificates (linear or quadratic in the class parameter) into theorems about whole residue classes (§7.2–7.4). With it, Stewart's 1964 theorem (5/n representable for n ≢ 1 mod 278460) is kernel-checked.
+* Formally verified finite results (§7.1–7.4): **Erdős–Straus for all n ≤ 10⁸, Sierpiński for all n ≤ 10¹⁰**, 6/n for n ≤ 10⁷, 7/n for 3 ≤ n ≤ 10⁷, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
 
 **Proved, using standard sieve theorems as cited inputs.**
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
@@ -450,6 +468,7 @@ A consistency check is independent of Lean: of the 185 686 primes p ≤ 4·10⁸
 * L. J. Mordell, *Diophantine Equations*, Academic Press (1969), §30.
 * Y. Rav, *On the representation of rational numbers as a sum of a fixed number of unit fractions*, J. Reine Angew. Math. 222 (1966).
 * R. C. Vaughan, *On a problem of Erdős, Straus and Schinzel*, Mathematika 17 (1970).
+* [St64] B. M. Stewart, *Theory of Numbers*, 2nd ed., Macmillan (1964). The covering mod 278460 and the bound 1 057 438 801 are cited here from secondary sources (K. Gong, *Egyptian Fractions*, UC Berkeley Math 196 notes, 1992; Prime Curios, entry 1057438801). The original was not consulted.
 
 ### Appendix: reproducibility
 
@@ -462,6 +481,7 @@ A consistency check is independent of Lean: of the 185 686 primes p ≤ 4·10⁸
 | `typeI.py` | type-I family and combined depth (§5) |
 | `gencerts.py`, `genexact.py`, `genbig.py` | Lean certificate generators (§7.1) |
 | `forced.py`, `forced2.py` | forced-certificate frontier (§7.1) |
+| `genstewart.py` | Stewart's theorem and Sierpiński to 10¹⁰ (§7.4) |
 | `genhier.py`, `certlib.py` | hierarchical tables and class-wise certificates (§7.3) |
 | `tablegen.py`, `genbig2.py` | symbolic tables and certificates for sharp theorems (§7.2) |
 | `depth_t.py`, `condind.py` | correlation and independence statistics of §5 |
