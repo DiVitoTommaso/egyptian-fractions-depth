@@ -229,7 +229,7 @@ Such a χ exists exactly when −1 ∉ ⟨p₀, m₀, primes q | s/g, (ℤ/a)^{*
 
 **Corollary 4.4.** Conjecture A, in the corrected form of Theorem 3.1, holds **unconditionally** for k ∈ {4, 5, 7, 9}. The hard classes are exactly the predicted ones, and each contains ≫ N/(log N)^{3/2} primes of positive depth up to N. For other k it holds unconditionally for the 397 covered classes and assuming Dickson's conjecture for the rest.
 
-When no odd real character exists (for example k = 6, where −1 is a square mod 5), any subgroup avoiding −1 has index at least 4. The resulting sieve has dimension at least 3/4, which is beyond what Bombieri–Vinogradov can handle.
+The closed-form families of Theorem 3.5 (x = m or x = 2m, m ≡ 1 mod r) give exactly the same 397 classes, so 397 is the limit of the odd-character method. When no odd real character exists (for example k = 6, where −1 is a square mod 5), any subgroup avoiding −1 has index at least 4. The resulting sieve has dimension at least 3/4, which is beyond what Bombieri–Vinogradov can handle.
 
 *Numerical check of Theorem 4.3:* among all primes below 10⁶ with 4 ≤ k ≤ 13 whose m has every prime factor in ker χ, **36 767** primes, none has depth 0.
 
@@ -248,6 +248,19 @@ When no odd real character exists (for example k = 6, where −1 is a square mod
 The primes that remain satisfy p ≡ 1 (mod 24), p ≡ ±1 (mod 5) and p ≡ 1, 2, 4 (mod 7), which are exactly the square classes mod 840. ∎
 
 Mordell showed that polynomial identities solve every class except these six and that no identity can solve a square class. Theorem 4.5 adds that **two consecutive first denominators already suffice** outside the square classes. Inside them, depth ≥ 2 does occur; the first example is p = 1129 ≡ 289 (mod 840).
+
+### 4.6 Which classes can identities cover? Schinzel's obstruction and Stewart-type theorems
+
+A table entry for the class P mod M (Table.lean) is a polynomial identity k/(P + Mj) = 1/x(j) + 1/y(j) + 1/z(j), with x, y, z ∈ ℤ[j] of degree ≤ 2 and positive coefficients. Two facts explain which classes such identities can cover.
+
+**Remark 4.6 (Schinzel's obstruction for 4 | k).** Schinzel proved that 4/(at + b) = 1/F₁(t) + 1/F₂(t) + 1/F₃(t) has no solution in integer polynomials with positive leading coefficients when b is a quadratic residue mod a [Sc00]. The same holds for **every k ≡ 0 (mod 4)**. Indeed, an identity for k/(at + b) with k = 4j gives 4/(at + b) = 1/(jF₁) + 1/(jF₂) + 1/(jF₃). The data shows the contrast: with depth ≤ 300 and M = mcm(k, 840), no square class is covered for k = 4, 8, 12, 16, 20, 24, 28, while for every k ≢ 0 (mod 4) tested (5 ≤ k ≤ 23) most square classes are covered.
+
+**Proposition 4.7 (evaluation at j = 0).** If a table entry covers the class P mod M, then k/P is a sum of three unit fractions. Hence a class whose least residue P lies in {1} ∪ E(k) is never covered, for any M and any depth. Conversely, if P is prime and k/P is a sum of three unit fractions, the class P mod M is covered for every M divisible by a suitable M_P.
+*Proof.* Put j = 0: all template values are positive, so the identity gives a representation of k/P. For the converse, take the Rav pair (u, v) of a representation with first denominator X = (P + r)/k. Since P is prime, u and v have the form d·P^e with d | X, which are the templates `dv d` and `dp d`. If M is divisible by k·r·d₁·d₂, the coefficients of j and j² vanish mod r. ∎
+
+In the data, the classes that stay uncovered as the depth and the modulus grow are exactly these: 19 for k = 9; 37 for k = 11; 43, 61, 67, 181 for k = 10; 53, 61, 67, 79 for k = 13. They coincide with the sets E(k) of §6. A few further classes (41 and 137 for k = 9, 127 for k = 10, 163 for k = 13) were not resolved at the moduli tried (M ≤ 360 360).
+
+**Corollary 4.8 (when can Stewart's theorem generalize?).** Suppose that for some M every n ≥ 2 with n ≢ 1 (mod M) is covered by table entries modulo M. Then 4 ∤ k (Remark 4.6, applied to a square class q² ≢ 1), and every element of E(k) is ≡ 1 (mod M) (Proposition 4.7). Among 4 ≤ k ≤ 16 this leaves only **k ∈ {5, 6, 7}**. For k = 5 this is Stewart's theorem (§7.4). For k = 6 and k = 7, at M = 27 720 every uncovered class is ≡ 1 (mod 36) and ≡ 1 (mod 210) respectively, which is consistent with a Stewart-type theorem. One refinement step does not close them (`stewartk.py`): for k = 7, 20 sub-classes remain at M = 27 720, and still 68 at M = 360 360. Whether a Stewart-type covering exists for k = 6 or k = 7 is open.
 
 ## 5. Beyond depth 0: local–global independence
 
@@ -553,7 +566,9 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
 * A sharper exponent κ*_T = 3/2 + Σ_{1≤t<T} 2/φ(4t+3) (Theorem 5.3).
 * E_k(N) ≍ N/(log N)^{3/2} for k = 4, 5, 7 (Theorem 4.2).
-* Conjecture A holds unconditionally for k ∈ {4, 5, 7, 9}, and for 397 of the 840 hard classes with k ≤ 60 (Theorem 4.3, Corollary 4.4).
+* Conjecture A holds unconditionally for k ∈ {4, 5, 7, 9}, and for 397 of the 840 hard classes with k ≤ 60 (Theorem 4.3, Corollary 4.4); 397 is the limit of the odd-character method.
+
+**Observed and explained.** Schinzel's quadratic-residue obstruction extends to every k ≡ 0 (mod 4), and classes whose least residue is in E(k) can never be covered by identities. So a Stewart-type covering can exist only for k ∈ {5, 6, 7} among 4 ≤ k ≤ 16 (§4.6). For k = 6 and k = 7 it is open.
 
 **Proved assuming Dickson's conjecture.** The remaining hard classes contain infinitely many primes of positive depth (Corollary 3.3).
 
@@ -583,6 +598,7 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 * L. J. Mordell, *Diophantine Equations*, Academic Press (1969), §30.
 * Y. Rav, *On the representation of rational numbers as a sum of a fixed number of unit fractions*, J. Reine Angew. Math. 222 (1966).
 * R. C. Vaughan, *On a problem of Erdős, Straus and Schinzel*, Mathematika 17 (1970).
+* [Sc00] A. Schinzel, *On sums of three unit fractions with polynomial denominators*, Funct. Approx. Comment. Math. 28 (2000), 187–194. The statement is cited from secondary sources (Bloom–Elsholtz, *Egyptian fractions*, Nieuw Arch. Wisk. 2022; Integers 26 (2026) A42). The original was not consulted.
 * [St64] B. M. Stewart, *Theory of Numbers*, 2nd ed., Macmillan (1964). The covering mod 278460 and the bound 1 057 438 801 are cited here from secondary sources (K. Gong, *Egyptian Fractions*, UC Berkeley Math 196 notes, 1992; Prime Curios, entry 1057438801). The original was not consulted.
 
 ### Appendix: reproducibility
