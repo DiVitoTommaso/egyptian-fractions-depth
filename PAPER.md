@@ -22,13 +22,15 @@ For k = 4, 5, 7 (including the Erdős–Straus and Sierpiński cases) we prove m
 
 For every k, the same sieve removes Dickson's conjecture in every hard class that admits an odd quadratic character. This happens for 397 of the 840 hard classes with k ≤ 60, and for all of them when k ∈ {4, 5, 7, 9}.
 
+On the side of identities, Stewart's theorem for 5/n has analogues for 6/n and 7/n: they are representable for every n ≢ 1 (mod 180), resp. every n ≢ 1 (mod 210) with n ≢ 2 (mod 420). Both are kernel-checked (Theorem 4.9). Schinzel's obstruction and an evaluation argument show that such a theorem can exist only for k ∈ {5, 6, 7} among 4 ≤ k ≤ 16 (§4.6).
+
 We also report three further results:
 
 * The number of primes of positive depth up to X closely follows C_k · X/(log X)^{3/2}.
 * After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are **approximately independent**. Without the conditioning they are correlated by a factor of up to 120.
 * The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n < 3·10⁴.
 
-Formal verification in Lean 4 with Mathlib covers nine general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, its closed form (Theorem 3.5, both directions, every k), Corollary 3.2 for every easy class with k ≤ 30, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
+Formal verification in Lean 4 with Mathlib covers nine general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), Stewart-type theorems for 6/n and 7/n (moduli 180 and 210), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, its closed form (Theorem 3.5, both directions, every k), Corollary 3.2 for every easy class with k ≤ 30, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
 
 ---
 
@@ -260,7 +262,34 @@ A table entry for the class P mod M (Table.lean) is a polynomial identity k/(P +
 
 In the data, the classes that stay uncovered as the depth and the modulus grow are exactly these: 19 for k = 9; 37 for k = 11; 43, 61, 67, 181 for k = 10; 53, 61, 67, 79 for k = 13. They coincide with the sets E(k) of §6. A few further classes (41 and 137 for k = 9, 127 for k = 10, 163 for k = 13) were not resolved at the moduli tried (M ≤ 360 360).
 
-**Corollary 4.8 (when can Stewart's theorem generalize?).** Suppose that for some M every n ≥ 2 with n ≢ 1 (mod M) is covered by table entries modulo M. Then 4 ∤ k (Remark 4.6, applied to a square class q² ≢ 1), and every element of E(k) is ≡ 1 (mod M) (Proposition 4.7). Among 4 ≤ k ≤ 16 this leaves only **k ∈ {5, 6, 7}**. For k = 5 this is Stewart's theorem (§7.4). For k = 6 and k = 7, at M = 27 720 every uncovered class is ≡ 1 (mod 36) and ≡ 1 (mod 210) respectively, which is consistent with a Stewart-type theorem. One refinement step does not close them (`stewartk.py`): for k = 7, 20 sub-classes remain at M = 27 720, and still 68 at M = 360 360. Whether a Stewart-type covering exists for k = 6 or k = 7 is open.
+**Corollary 4.8 (when can Stewart's theorem generalize?).** Suppose that for some M every n ≥ 2 with n ≢ 1 (mod M) is covered by table entries modulo M. Then 4 ∤ k (Remark 4.6, applied to a square class q² ≢ 1), and every element of E(k) is ≡ 1 (mod M) (Proposition 4.7). Among 4 ≤ k ≤ 16 this leaves only **k ∈ {5, 6, 7}**. For k = 5 this is Stewart's theorem (§7.4). For k = 6 and k = 7 the answer is Theorem 4.9.
+
+**Theorem 4.9 (Stewart-type theorems for 6/n and 7/n).**
+1. 6/n is a sum of three unit fractions for every n ≥ 2 with n ≢ 1 (mod 180).
+2. 7/n is a sum of three unit fractions for every n ≥ 2 with n ≢ 1 (mod 210) and n ≢ 2 (mod 420).
+
+*Proof.* A table mod 27 720 covers every class coprime to 27 720 except those ≡ 1 (mod L), with L = 180 for k = 6 and L = 210 for k = 7. For k = 6 this needs the quadratic templates of Table.lean; 120 classes stay open. For k = 7 the depth-≤ 3 table `Tab7_27720` already suffices. Now let n ≢ 1 (mod L). A product of primes ≡ 1 (mod L) is ≡ 1 (mod L), so n has a prime factor p ≢ 1 (mod L). If p ∤ 27 720, the table covers p. The primes 2, 3, 5, 7, 11 are checked directly. In both cases k/n follows from k/p by scaling the denominators. For k = 7 the prime 2 is the exception, since 7/2 > 3 is not a sum of three unit fractions. If 4 | n we use 7/4 = 1 + 1/2 + 1/4. If n = 2m with m odd, then m ≢ 1 (mod 210) unless n ≡ 2 (mod 420), and we induct on m. ∎
+
+Lean: `StewartSmall.six` and `StewartSmall.seven`, standard axioms only. The second exceptional class for k = 7 cannot be removed by identities: its least residue is 2, and 7/2 has no representation, so Proposition 4.7 applies. Its members are representable individually, e.g. every n ≤ 10⁷ by §7.1. The moduli 180 and 210 are much smaller than Stewart's 278 460 for k = 5. We have not found either statement in the literature, but they are elementary consequences of the tables and may be known.
+
+**Observation 4.10 (Stewart's modulus is rediscovered; k = 6, 7 do not improve).** A *covering tree* (`Tree.lean`) refines an uncovered class c mod M into the classes c + Mi mod MQ (i < Q), to any depth. A single checker, proved sound once in Lean, handles a whole tree. We refined every uncovered class by Q = 13, 17, 19, 23 in turn. The table gives the number of classes still open and the gcd of c − 1 over them (`stewart_hier.py`, `gentree.py`).
+
+| k | open at the start | open after ×13, ×17, ×19, ×23 | gcd of c − 1 over open classes |
+|---|---|---|---|
+| 5 | 2 (mod 2520) | 2, 2, 10, 29 | 278 460 = 4·9·5·7·13·17 |
+| 6 | 9 (mod 27 720) | 30, 91, 656, 4 493 | 180 |
+| 7 | 22 (mod 27 720) | 74, 230, 792, 2 910 | 210 |
+
+For k = 5 the procedure finds Stewart's modulus by itself: every open class is ≡ 1 (mod 278 460). The tree `Tree5.cover` re-proves Stewart's covering in this form, with 5 refinement nodes and a kernel check of 50 s.
+
+For k = 6 and 7 the open classes multiply by about 3 per prime. They lie in no class finer than 1 mod 180 (resp. 210). The following variants all behave the same way:
+* refining by 2, 3, 5, 7 instead;
+* choosing Q separately for each class, to minimize the number of open sub-classes;
+* a ten-times larger bound on the shift;
+* adding the family x = nt (k/n − 1/(nt) = (kt − 1)/(nt)), which covers prime n with x divisible by n;
+* for k = 7, excluding only n ≡ 1 mod 420, 630 or 2310.
+
+The reason appears to be local. A new prime q in the modulus helps only for a few residues of n mod q: tabulated by the index of n mod q (q = 29, 31, 43), the open classes show no character pattern, only a few helped residues per q. So the open fraction falls more slowly than the number of sub-classes grows. This is evidence, not a proof, that Theorem 4.9 cannot be strengthened with identities of this kind.
 
 ## 5. Beyond depth 0: local–global independence
 
@@ -506,6 +535,8 @@ Kernel-checked results (standard axioms only):
 | `Tab5_2520.sharp` | 5/n representable for every n coprime to 2520 with n mod 2520 ∉ {1, 1261} (weaker than Stewart's theorem, §7.4) |
 | `Tab5_27720.sharp` | the same mod 27 720, with 12 exceptional classes |
 | `Tab6_27720.sharp`, `Tab7_27720.sharp` | the same for k = 6 (132 classes) and k = 7 (72 classes) |
+| `StewartSmall.six`, `StewartSmall.seven` | **6/n representable for every n ≥ 2 with n ≢ 1 (mod 180); 7/n for every n ≥ 2 with n ≢ 1 (mod 210), n ≢ 2 (mod 420)** (Theorem 4.9) |
+| `Tree5.cover`, `Tree6.cover` | covering trees (`Tree.lean`): Stewart's covering mod 278460 for k = 5, and the k = 6 table with exceptions ≡ 1 (mod 180) |
 | `Big5.rep_le_N` | **Sierpiński: 5/n is a sum of three unit fractions for every 2 ≤ n ≤ 10⁸** |
 | `Big6.rep_le_N` | 6/n for every 2 ≤ n ≤ 10⁷ |
 | `Big7.rep_le_N` | 7/n for every 3 ≤ n ≤ 10⁷ (7/2 > 3 is impossible) |
@@ -559,7 +590,8 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 * An exact criterion for depth 0 (Theorem 3.1).
 * An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2), in closed form for every k: r | k + 1, or r, k odd and r | 2k + 1 or r | 4k + 1 (Theorem 3.5, machine-checked for every k).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
-* A general table-soundness theorem in Lean, valid for every k, turning congruence certificates (linear or quadratic in the class parameter) into theorems about whole residue classes (§7.2–7.4). With it, Stewart's 1964 theorem (5/n representable for n ≢ 1 mod 278460) is kernel-checked.
+* A general table-soundness theorem in Lean, valid for every k, turning congruence certificates (linear or quadratic in the class parameter) into theorems about whole residue classes (§7.2–7.4). With it, Stewart's 1964 theorem (5/n representable for n ≢ 1 mod 278460) is kernel-checked. Covering trees extend it to refinements of any depth, with one soundness proof (`Tree.lean`).
+* Stewart-type theorems for 6/n (every n ≢ 1 mod 180) and 7/n (every n ≢ 1 mod 210, n ≢ 2 mod 420), kernel-checked (Theorem 4.9).
 * Formally verified finite results (§7.1–7.4): **Erdős–Straus for all n ≤ 10⁸, Sierpiński for all n ≤ 10¹⁰**, 6/n for n ≤ 10⁷, 7/n for 3 ≤ n ≤ 10⁷, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
 
 **Proved, using standard sieve theorems as cited inputs.**
@@ -568,7 +600,7 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 * E_k(N) ≍ N/(log N)^{3/2} for k = 4, 5, 7 (Theorem 4.2).
 * Conjecture A holds unconditionally for k ∈ {4, 5, 7, 9}, and for 397 of the 840 hard classes with k ≤ 60 (Theorem 4.3, Corollary 4.4); 397 is the limit of the odd-character method.
 
-**Observed and explained.** Schinzel's quadratic-residue obstruction extends to every k ≡ 0 (mod 4), and classes whose least residue is in E(k) can never be covered by identities. So a Stewart-type covering can exist only for k ∈ {5, 6, 7} among 4 ≤ k ≤ 16 (§4.6). For k = 6 and k = 7 it is open.
+**Observed and explained.** Schinzel's quadratic-residue obstruction extends to every k ≡ 0 (mod 4), and classes whose least residue is in E(k) can never be covered by identities. So a Stewart-type covering can exist only for k ∈ {5, 6, 7} among 4 ≤ k ≤ 16 (§4.6). For k = 6 and 7 we prove Stewart-type theorems with moduli 180 and 210 (Theorem 4.9). Refinement rediscovers Stewart's modulus 278 460 for k = 5 but finds no improvement for k = 6 or 7 (Observation 4.10).
 
 **Proved assuming Dickson's conjecture.** The remaining hard classes contain infinitely many primes of positive depth (Corollary 3.3).
 
@@ -613,6 +645,7 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 | `gencerts.py`, `genexact.py`, `genbig.py` | Lean certificate generators (§7.1) |
 | `forced.py`, `forced2.py` | forced-certificate frontier (§7.1) |
 | `genstewart.py` | Stewart's theorem and Sierpiński to 10¹⁰ (§7.4) |
+| `gentree.py`, `stewart_hier.py` | covering trees (`Tree.lean`) and the refinement experiments of §4.6 |
 | `genhier.py`, `certlib.py` | hierarchical tables and class-wise certificates (§7.3) |
 | `tablegen.py`, `genbig2.py` | symbolic tables and certificates for sharp theorems (§7.2) |
 | `depth_t.py`, `condind.py` | correlation and independence statistics of §5 |

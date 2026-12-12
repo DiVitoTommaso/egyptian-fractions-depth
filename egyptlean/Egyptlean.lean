@@ -53,3 +53,7 @@ import Egyptlean.Depth0_30
 import Egyptlean.DepthZero
 import Egyptlean.HardClasses
 import Egyptlean.Classify
+import Egyptlean.Tree
+import Egyptlean.Tree5
+import Egyptlean.Tree6
+import Egyptlean.StewartSmall

@@ -26,6 +26,8 @@ There are also **certified finite results**, checked by the Lean kernel from com
 - `Depth0_<k>.class<c>` (k = 5…30): **Corollary 3.2 kernel-checked**. Every n in an easy class c mod k, coprime to a small modulus, has a representation with first denominator (n + r)/k, i.e. depth 0.
 - `Classify.easy_classify`, `hard_opp`, `hard_odd`: **closed-form classification, every k** (Theorem 3.5). The class −r mod k is easy iff r | k+1, or r, k odd and r | 2k+1 or r | 4k+1. In the other classes, explicit families of primes have depth ≥ 1.
 - `stewartk.py` (§4.6): Schinzel's obstruction extends to 4 | k, and classes whose least residue is in E(k) can never be covered by identities. So a Stewart-type covering can exist only for k ∈ {5, 6, 7} among k ≤ 16.
+- `StewartSmall.lean` (Theorem 4.9, kernel-checked): 6/n is a sum of three unit fractions for every n ≥ 2 with n ≢ 1 (mod 180), and 7/n for every n ≥ 2 with n ≢ 1 (mod 210), n ≢ 2 (mod 420).
+- `Tree.lean`, `gentree.py`, `stewart_hier.py` (§4.6): covering trees of any depth with one soundness proof; `Tree5.cover` re-proves Stewart's covering. Refinement rediscovers Stewart's modulus 278460 for k = 5 but finds no improvement of 180 / 210 for k = 6, 7.
 - `HardClasses.k<k>_c<c>`: a kernel-checked prime of positive depth in each of the 175 hard classes (5 ≤ k ≤ 30). Together with `Depth0_<k>`, the easy/hard split of the classes mod k is fully machine-checked.
 - `Stewart.stewart`: **Stewart's theorem (1964), kernel-checked**. 5/n is representable for every n ≥ 2 with n mod 278460 ≠ 1, with linear and quadratic congruence templates.
 - `Stewart.sierpinski_le_N`: **Sierpiński for every 2 ≤ n ≤ 10¹⁰** (35 912 certificates for n ≡ 1 mod 278460).
