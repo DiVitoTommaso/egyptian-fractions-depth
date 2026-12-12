@@ -11,7 +11,7 @@ For integers k ≥ 4 and primes p we study the equation k/p = 1/x + 1/y + 1/z, w
 
 Our main result, Theorem 3.1, is an **exact local criterion for depth 0**. It is stated in terms of a finite, computable set of *configurations*, determined by the S-smooth part of (p + r)/k, where S is the set of primes dividing 2r. It has two consequences:
 
-* **Unconditionally,** it classifies the residue classes mod k in which every prime has depth 0 (Corollary 3.2).
+* **Unconditionally,** it classifies the residue classes mod k in which every prime has depth 0 (Corollary 3.2). The classification has a closed form, valid for every k (Theorem 3.5): the class −r mod k is easy if and only if r | k + 1, or r and k are odd and r | 2k + 1 or r | 4k + 1. Both directions are machine-checked for every k. In particular, almost all classes are hard.
 * **Assuming Dickson's prime-pairs conjecture,** every other class contains infinitely many primes of positive depth (Corollary 3.3). Unconditionally, this holds whenever the class admits an odd quadratic character (Theorem 4.3).
 
 For 27 values of k, including composite ones, the predicted and observed sets of hard classes agree exactly on all primes up to 10⁶, 3·10⁵ or 2·10⁷. For 5 ≤ k ≤ 30 the split into easy and hard classes is machine-checked in Lean.
@@ -28,7 +28,7 @@ We also report three further results:
 * After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are **approximately independent**. Without the conditioning they are correlated by a factor of up to 120.
 * The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n < 3·10⁴.
 
-Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, Corollary 3.2 for every easy class with k ≤ 30, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
+Formal verification in Lean 4 with Mathlib covers nine general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, its closed form (Theorem 3.5, both directions, every k), Corollary 3.2 for every easy class with k ≤ 30, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
 
 ---
 
@@ -103,6 +103,25 @@ Only finitely many configurations matter. The exponent of each q ∈ S can be ca
 **Corollary 3.4 (k = 5 and k = 7).** For k ∈ {5, 7}, every prime p > k with p ≢ 1 (mod k) has depth 0. *Machine-checked: `five_div_prime`, `seven_div_prime`.*
 
 For example, for k = 7 and r = 5, the number x is even and x ≡ 3p (mod 5). The pairs (1, p), (2, p), (1, 2p) and (2, x) sum to 0 mod 5 when p ≡ 4, 3, 2, 1 (mod 5) respectively.
+
+**Theorem 3.5 (closed form of the easy classes, every k).** Let k ≥ 3, 1 ≤ r < k with gcd(r, k) = 1, and let c ≡ −r (mod k). The class c is easy if and only if
+
+  **r | k + 1**,  or  **r and k are odd and r | 2k + 1 or r | 4k + 1**.
+
+More precisely, writing x = (n + r)/k:
+1. *(easy, unconditional, every n)* If the condition holds, then k/n = 1/x + 1/y + 1/z for every n ≡ c (mod k), odd in the second case. So every prime of the class has depth 0.
+2. *(hard)* If it fails, then r ≥ 3, and the following primes have depth ≥ 1. If r and k have opposite parity: every prime p = km − r with m a prime ≡ 1 (mod r). If both are odd: every prime p = 2km − r with m a prime ≡ 1 (mod r). Under Dickson's conjecture for the pair (m, km − r) or (m, 2km − r), there are infinitely many such p.
+
+*Proof.* (1) Since kx = n + r, we have n ≡ kx (mod r). If r | k + 1, the divisors u = n and v = x of nx give u + v ≡ (k + 1)x ≡ 0 (mod r), and Rav's criterion applies. If r, k, n are odd, then kx = n + r is even and k is odd, so x is even. If r | 2k + 1, take u = 2n and v = x, so u + v ≡ (2k + 1)x ≡ 0. If r | 4k + 1, take u = 2n and v = x/2, so 2(u + v) ≡ (4k + 1)x ≡ 0, and r is odd.
+(2) Apply Theorem 3.1(2). With opposite parity, take x = m: the divisors of px are 1, p, m, pm ≡ 1, k, 1, k (mod r), and their pairwise sums 2, k + 1, 2k are all nonzero mod r. With both odd, take x = 2m: the divisors reduce to 1, 2, 2k, 4k (mod r). Their pairwise sums are 2, 3, 4, 2k + 1, 4k + 1, 2(k + 1), 2(2k + 1), 4k, 6k, 8k, and none is 0 mod r. Here r = 3 is impossible, since every odd k coprime to 3 has 3 | k + 1 or 3 | 2k + 1. ∎
+
+*Machine-checked for every k:* `Classify.easy_classify` (part 1), `Classify.hard_opp` and `Classify.hard_odd` (part 2, the depth ≥ 1 statement). As a sanity check, `hard_opp` with k = 4, r = 3, m = 19 gives back p = 73.
+
+*Tests.* The rule agrees with the configuration table of Theorem 3.1 on all 2172 pairs (r, k mod 2r) with r ≤ 59 (`universal_rule.py`). It was then tested, as a prediction fixed in advance, against the exact depth-0 test on all primes up to 3·10⁶ for the new values k = 31, …, 60: the hard classes agree for all 30 values of k (`hardcheck.py`).
+
+*Consequences.* The easy classes mod k correspond to the divisors r < k of k + 1 and, for odd k, of 2k + 1 and 4k + 1. So there are at most d(k + 1) + d(2k + 1) + d(4k + 1) = k^{o(1)} of them, and **the proportion of hard classes tends to 1**. For k = 4 this gives the classical picture: the only easy class is 3 mod 4, and 1 mod 4 is hard. For k = 13: k + 1 = 14 gives r ∈ {1, 2, 7}, 2k + 1 = 27 gives r ∈ {3, 9}, and 4k + 1 = 53 gives nothing new. The easy classes are {12, 11, 6, 10, 4}, matching the table below.
+
+*Novelty.* Each identity in part 1 is a classical Mordell-type polynomial identity. To our knowledge the exact classification, with the converse in part 2, is new; a literature search found no statement of it.
 
 ### 3.1 Test against the data
 
@@ -525,7 +544,7 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 
 **Proved.**
 * An exact criterion for depth 0 (Theorem 3.1).
-* An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2).
+* An unconditional classification of the classes in which every prime has depth 0 (Corollary 3.2), in closed form for every k: r | k + 1, or r, k odd and r | 2k + 1 or r | 4k + 1 (Theorem 3.5, machine-checked for every k).
 * The same for k = 5 and 7 in explicit form, together with Rav's criterion, the bridge lemma, the sharp Mordell theorem (Theorem 4.5) and 8/11 ∉ 3-term, all machine-checked.
 * A general table-soundness theorem in Lean, valid for every k, turning congruence certificates (linear or quadratic in the class parameter) into theorems about whole residue classes (§7.2–7.4). With it, Stewart's 1964 theorem (5/n representable for n ≢ 1 mod 278460) is kernel-checked.
 * Formally verified finite results (§7.1–7.4): **Erdős–Straus for all n ≤ 10⁸, Sierpiński for all n ≤ 10¹⁰**, 6/n for n ≤ 10⁷, 7/n for 3 ≤ n ≤ 10⁷, and the exact exceptional sets of Schinzel's problem for k = 8, 9, 10, 11, 13 on [k + 1, 3000].
