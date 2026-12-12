@@ -274,6 +274,25 @@ The two families test **different integers**: p(p + r)/4 for type II and (rp + 1
 
 The three largest records for k = 4 (1201, 21169, 118801) and the largest records for k = 5 and k = 7 (109621, 368551) are all residues modulo 3, 5 and 7. For example, 118 801 has depth 14 for k = 4 and residue pattern + + + + at 3, 5, 7, 11.
 
+**Threshold law (empirical, with a heuristic explanation).** Let t_q be the least t ≥ 0 with q | 4t + 3. Among the primes p ≤ 4·10⁸ of positive depth, the fraction that are quadratic non-residues mod q is close to 1/2 for depths ≤ t_q. It drops sharply once the depth exceeds t_q:
+
+| q | q mod 4 | t_q | non-residues, depth in [t_q−2, t_q] | non-residues, depth in [t_q+1, t_q+3] |
+|---|---|---|---|---|
+| 11 | 3 | 2 | 0.468 (n = 968 398) | 0.089 (n = 56 951) |
+| 19 | 3 | 4 | 0.493 (n = 170 178) | 0.220 (n = 14 455) |
+| 23 | 3 | 5 | 0.517 (n = 56 951) | 0.034 (n = 4 503) |
+| 31 | 3 | 7 | 0.506 (n = 14 455) | 0.115 (n = 791) |
+| 43 | 3 | 10 | 0.479 (n = 791) | 0.360 (n = 225) |
+| 47 | 3 | 11 | 0.585 (n = 629) | 0.128 (n = 78) |
+
+Primes with large t_q show no bias up to the depths observed, even though they are small: for q = 37, 53, 61, 73 the fraction stays within 0.46–0.51 at every depth up to 12.
+
+*Heuristic.* For q ≡ 3 (mod 4) we have t_q = (q − 3)/4 and r_{t_q} = q. Since 4x ≡ p (mod q), x has the same quadratic character as p. Suppose p is a residue and x = x_{t_q} is prime. Then the divisors 1, p, x, px are all residues, and −1 is not, so no two of them satisfy u + v ≡ 0 (mod q). This is the configuration of Theorem 3.1(2) at depth t_q, and depth t_q fails for every such p. If p is a non-residue, only a few residue classes fail. So the primes surviving past depth t_q are biased toward (p/q) = +1.
+
+For q ≡ 1 (mod 4) a second mechanism acts earlier. If p ≡ −(4t + 3) (mod q), then q | x_t, and the divisor q can complete a pair mod r_t. Only these classes are depleted: for q = 13 and 17 the depleted residues at each depth are always among the classes −(4t + 3) mod q with t below the depth. For example, at depths 7–9 for q = 17 they are 6, 7, 10, 11, 14, all of the form −(4t + 3) with t < 7.
+
+So both mechanisms are instances of the shape criterion (Theorem 3.1) applied at depth t. The only genuinely random input is the factorization of the large part of x_t. This is the structure that a depth-t version of Theorem 3.1 (open direction 3 in §8) would make precise.
+
 **Theorem 5.2 (deep failures are rare).** For every T ≥ 1,
 
 <p align="center">#{ <i>p</i> ≤ <i>N</i> : <i>d</i><sub>4</sub>(<i>p</i>) ≥ <i>T</i> } &nbsp;≪<sub><i>T</i></sub>&nbsp; <i>N</i> / (log <i>N</i>)<sup>κ<sub><i>T</i></sub></sup>, &nbsp;&nbsp; κ<sub><i>T</i></sub> = 1 + Σ<sub>0≤<i>t</i>&lt;<i>T</i></sub> 1/φ(4<i>t</i> + 3).</p>
