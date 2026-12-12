@@ -578,6 +578,94 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <p>For T = 1 the measured exponent matches Theorem 4.2. Up to T = 6 it matches T/2 to within 3 %. The sieve bounds, Theorem 5.2 and Theorem 5.3, are far from sharp for T ≥ 2.</p>
 <p><strong>Conjecture 5.4 (half-dimensional law).</strong> For each fixed T, #{p ≤ N : d₄(p) ≥ T} ≍_T N/(log N)^{1+T/2}.</p>
 <p><em>Heuristic.</em> Depth t fails only if no two divisors of p·x_t satisfy u ≡ −v (mod r_t). When x_t has many prime factors, their residues generate a subgroup G of (ℤ/r_t)^×, and failure requires −1 ∉ G. For k = 4 every r_t ≡ 3 (mod 4), so −1 is not a square mod r_t. The kernel of a quadratic character χ mod r_t with χ(−1) = −1 then has index 2 and avoids −1, and it is the largest subgroup that does. So the prime factors of x_t are confined to half of the classes, and each step is a half-dimensional sieve condition. The threshold law above is the special case r_t = q.</p>
+<p><strong>Which steps are hard (empirical).</strong> Let f_t = C(N, t+1)/C(N, t) be the probability of failing at step t, given depth ≥ t (<code>patterns_fresh.py</code>). Call a step <em>old</em> if r_t has a prime factor q ≡ 3 (mod 4) that already divides an earlier shift; otherwise call it <em>fresh</em>. At an old step the character mod q is inherited: survivors already satisfy the condition on p, and only the condition on the factors of x_t is new. At N = 10¹⁰:</p>
+<table>
+<thead>
+<tr>
+<th>t</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>r_t</td>
+<td>7</td>
+<td>11</td>
+<td>15</td>
+<td>19</td>
+<td>23</td>
+<td>27</td>
+<td>31</td>
+<td>35</td>
+<td>39</td>
+<td>43</td>
+<td>47</td>
+<td>51</td>
+<td>55</td>
+<td>59</td>
+<td>63</td>
+<td>67</td>
+</tr>
+<tr>
+<td>type</td>
+<td>fresh</td>
+<td>fresh</td>
+<td>old</td>
+<td>fresh</td>
+<td>fresh</td>
+<td>old</td>
+<td>fresh</td>
+<td>old</td>
+<td>old</td>
+<td>fresh</td>
+<td>fresh</td>
+<td>old</td>
+<td>old</td>
+<td>fresh</td>
+<td>old</td>
+<td>fresh</td>
+</tr>
+<tr>
+<td>f_t</td>
+<td>0.17</td>
+<td>0.31</td>
+<td>0.53</td>
+<td>0.41</td>
+<td>0.32</td>
+<td>0.61</td>
+<td>0.30</td>
+<td>0.62</td>
+<td>0.46</td>
+<td>0.69</td>
+<td>0.34</td>
+<td>0.72</td>
+<td>0.56</td>
+<td>0.42</td>
+<td>0.60</td>
+<td>0.79</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Old steps fail with probability 0.46–0.72 and fresh steps with 0.17–0.42, with two exceptions, r = 43 and r = 67. This explains why the depth histogram is not monotone (more primes of depth 7 than of depth 6, of depth 11 than 10, of depth 17 than 16): r₆ = 27, r₁₀ = 43 and r₁₆ = 67 are hard steps, followed by easy fresh steps r₇ = 31, r₁₁ = 47 and r₁₇ = 71.</li>
+<li>The classification is stable: the same pattern holds at N = 10⁸ and 10⁹.</li>
+</ul>
+<p><em>The two exceptions.</em> At a fresh step r = 31 or 47, survivors with (p/r) = −1 almost always pass (failure 0.07 and 0.06), while survivors with (p/r) = +1 fail about half the time. At r = 43 and r = 67, non-residues also fail often (0.56 and 0.77). The cheapest certificates for non-residue p at r = 31 and 47 use small prime factors of x_t that are <em>quadratic residues</em> mod r: 2, 5, 7 for r = 31 and 2, 3, 7 for r = 47, in about 90 % of a sample of 400. For r = 43 and r = 67, every prime up to 7 (respectively up to 13) is a non-residue. This is the Heegner property of 43 and 67: small primes are inert in ℚ(√−r). So the cheap certificates do not exist, and the step stays hard for every p. Among fresh steps, those where 0 of the primes 2, 3, 5, 7 are residues mod r fail with probability 0.69–0.79; those where 2 or 3 of them are residues fail with probability 0.30–0.42. We expect step t = 40 (r = 163, the last Heegner number) to be exceptionally hard, but this is beyond the data.</p>
 <p><em>The same heuristic for other k (partial support only).</em> It predicts that a step with shift r costs (log N)^{−δ(r)}, where δ(r) = 1 − |G_max|/φ(r) and G_max is the largest subgroup of (ℤ/r)^× not containing −1. For instance δ = 1/2 when −1 is a non-square mod r, but δ(5) = δ(13) = 3/4 and δ(17) = 15/16. Exponents of the depth-0 exceptional set, fitted for p ≤ 2·10⁸ (<code>patterns_delta.py</code>):</p>
 <table>
 <thead>
@@ -882,7 +970,8 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 * An asymptotic E_k(N) ~ C_k · N/(log N)^{3/2}, beyond the order of magnitude proved in Theorem 4.2.
 * Local–global independence across depths (Conjecture 5.1).
 * The half-dimensional law #{p ≤ N : d₄(p) ≥ T} ≍_T N/(log N)^{1+T/2} (Conjecture 5.4; within 3 % for T ≤ 6 on all primes up to 10¹⁰).
-* The threshold law: the bias toward (p/q) = +1 switches on when the depth exceeds t_q (§5).</p>
+* The threshold law: the bias toward (p/q) = +1 switches on when the depth exceeds t_q (§5).
+* Old and fresh steps: the failure probability at step t roughly doubles when r_t inherits a character from an earlier shift; Heegner shifts (43, 67) are hard for every p (§5).</p>
 <p><strong>Next steps.</strong>
 1. Cover the classes without an odd character, which needs a sieve of dimension at least 3/4 and a level of distribution beyond 1/2, or Dickson's conjecture itself.
 2. Prove a weak form of Conjecture 5.1, for instance for T = 2, with a sieve whose level of distribution is controlled.

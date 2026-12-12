@@ -333,6 +333,19 @@ For T = 1 the measured exponent matches Theorem 4.2. Up to T = 6 it matches T/2 
 
 *Heuristic.* Depth t fails only if no two divisors of p·x_t satisfy u ≡ −v (mod r_t). When x_t has many prime factors, their residues generate a subgroup G of (ℤ/r_t)^×, and failure requires −1 ∉ G. For k = 4 every r_t ≡ 3 (mod 4), so −1 is not a square mod r_t. The kernel of a quadratic character χ mod r_t with χ(−1) = −1 then has index 2 and avoids −1, and it is the largest subgroup that does. So the prime factors of x_t are confined to half of the classes, and each step is a half-dimensional sieve condition. The threshold law above is the special case r_t = q.
 
+**Which steps are hard (empirical).** Let f_t = C(N, t+1)/C(N, t) be the probability of failing at step t, given depth ≥ t (`patterns_fresh.py`). Call a step *old* if r_t has a prime factor q ≡ 3 (mod 4) that already divides an earlier shift; otherwise call it *fresh*. At an old step the character mod q is inherited: survivors already satisfy the condition on p, and only the condition on the factors of x_t is new. At N = 10¹⁰:
+
+| t | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| r_t | 7 | 11 | 15 | 19 | 23 | 27 | 31 | 35 | 39 | 43 | 47 | 51 | 55 | 59 | 63 | 67 |
+| type | fresh | fresh | old | fresh | fresh | old | fresh | old | old | fresh | fresh | old | old | fresh | old | fresh |
+| f_t | 0.17 | 0.31 | 0.53 | 0.41 | 0.32 | 0.61 | 0.30 | 0.62 | 0.46 | 0.69 | 0.34 | 0.72 | 0.56 | 0.42 | 0.60 | 0.79 |
+
+* Old steps fail with probability 0.46–0.72 and fresh steps with 0.17–0.42, with two exceptions, r = 43 and r = 67. This explains why the depth histogram is not monotone (more primes of depth 7 than of depth 6, of depth 11 than 10, of depth 17 than 16): r₆ = 27, r₁₀ = 43 and r₁₆ = 67 are hard steps, followed by easy fresh steps r₇ = 31, r₁₁ = 47 and r₁₇ = 71.
+* The classification is stable: the same pattern holds at N = 10⁸ and 10⁹.
+
+*The two exceptions.* At a fresh step r = 31 or 47, survivors with (p/r) = −1 almost always pass (failure 0.07 and 0.06), while survivors with (p/r) = +1 fail about half the time. At r = 43 and r = 67, non-residues also fail often (0.56 and 0.77). The cheapest certificates for non-residue p at r = 31 and 47 use small prime factors of x_t that are *quadratic residues* mod r: 2, 5, 7 for r = 31 and 2, 3, 7 for r = 47, in about 90 % of a sample of 400. For r = 43 and r = 67, every prime up to 7 (respectively up to 13) is a non-residue. This is the Heegner property of 43 and 67: small primes are inert in ℚ(√−r). So the cheap certificates do not exist, and the step stays hard for every p. Among fresh steps, those where 0 of the primes 2, 3, 5, 7 are residues mod r fail with probability 0.69–0.79; those where 2 or 3 of them are residues fail with probability 0.30–0.42. We expect step t = 40 (r = 163, the last Heegner number) to be exceptionally hard, but this is beyond the data.
+
 *The same heuristic for other k (partial support only).* It predicts that a step with shift r costs (log N)^{−δ(r)}, where δ(r) = 1 − |G_max|/φ(r) and G_max is the largest subgroup of (ℤ/r)^× not containing −1. For instance δ = 1/2 when −1 is a non-square mod r, but δ(5) = δ(13) = 3/4 and δ(17) = 15/16. Exponents of the depth-0 exceptional set, fitted for p ≤ 2·10⁸ (`patterns_delta.py`):
 
 | k, class | r | δ(r) predicted | measured |
@@ -513,6 +526,7 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 * Local–global independence across depths (Conjecture 5.1).
 * The half-dimensional law #{p ≤ N : d₄(p) ≥ T} ≍_T N/(log N)^{1+T/2} (Conjecture 5.4; within 3 % for T ≤ 6 on all primes up to 10¹⁰).
 * The threshold law: the bias toward (p/q) = +1 switches on when the depth exceeds t_q (§5).
+* Old and fresh steps: the failure probability at step t roughly doubles when r_t inherits a character from an earlier shift; Heegner shifts (43, 67) are hard for every p (§5).
 
 **Next steps.**
 1. Cover the classes without an odd character, which needs a sieve of dimension at least 3/4 and a level of distribution beyond 1/2, or Dickson's conjecture itself.
