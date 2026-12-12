@@ -305,6 +305,48 @@ Since Σ 1/φ(n) over n ≡ 3 (mod 4) diverges, κ_T → ∞. **Hence for every 
 * Hence for each prime q ∤ 6·∏_{t<T} r_t with q > 4T, the integer n avoids the residue classes 3·4⁻¹ (because 4n − 3 = p is prime) and −t mod q for every t < T with q ≡ −1 (mod r_t). These classes are distinct, so their number ω(q) satisfies Σ_{q≤w} ω(q) log q / q = κ_T log w + O_T(1), by the prime number theorem in progressions.
 * Selberg's upper-bound sieve in fixed dimension κ_T, sifting n ≤ N/4 up to z = N^{1/10}, gives ≪_T N ∏_{q<z}(1 − ω(q)/q) ≍_T N/(log N)^{κ_T}. ∎
 
+**Theorem 5.3 (more forbidden classes).** For every T ≥ 1,
+
+<p align="center">#{ <i>p</i> ≤ <i>N</i> : <i>d</i><sub>4</sub>(<i>p</i>) ≥ <i>T</i> } &nbsp;≪<sub><i>T</i></sub>&nbsp; <i>N</i> / (log <i>N</i>)<sup>κ*<sub><i>T</i></sub></sup>, &nbsp;&nbsp; κ*<sub><i>T</i></sub> = 3/2 + Σ<sub>1≤<i>t</i>&lt;<i>T</i></sub> 2/φ(4<i>t</i> + 3).</p>
+
+*Proof.* Keep the notation of Theorem 5.2 and write c for the class of p mod r_t. Since 4x_t = p + r_t, we have x_t ≡ p·4⁻¹ (mod r_t).
+* Let q be a prime factor of x_t with q ≡ −a·b⁻¹ (mod r_t), for some a ∈ {1, p, x_t, p·x_t} and b ∈ {1, p}. Then u = q·b and v = a both divide p·x_t, and r_t | u + v. So depth t succeeds, by Rav's criterion (⇐).
+* Hence x_t has no prime factor in the set F_t(c) = {−a b⁻¹} of residue classes mod r_t, which depends only on c.
+* If {1, p, x_t, p x_t} already contains a pair summing to 0 mod r_t, then every prime of the class has depth ≤ t. Call such a class *won*.
+* For a class c that is not won at any step, the sieve of Theorem 5.2 runs with ω(q) = 1 + #{t < T : q mod r_t ∈ F_t(c)}, so its dimension is 1 + Σ_t |F_t(c)|/φ(r_t).
+* F_t(c) always contains −1 (take a = b) and −4⁻¹ (take a = x_t, b = p, using x_t ≡ p·4⁻¹). These are distinct unless r_t | 3, so |F_t(c)| ≥ 2 for every t ≥ 1 and every c, and |F_t(c)| ≥ 1 for t = 0. The bound is attained at c ≡ 1, where F_t = {−1, −4⁻¹}; `kappa_star.py` confirms that 2 is the minimum for t ≤ 29.
+* Summing over the finitely many classes c gives the bound. ∎
+
+For example, κ*₄ = 2.28 against κ₄ = 1.89 in Theorem 5.2.
+
+**The data: each step costs (log N)^{−1/2}.** Write C(N, T) = #{13 ≤ p ≤ N : d₄(p) ≥ T}, using all primes up to 10¹⁰ (`patterns_scaling.py`). The slope of log(C/π(N)) against log log N, fitted over N = 10⁶, 3·10⁶, …, 10¹⁰, is:
+
+| T | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 9 | 11 |
+|---|---|---|---|---|---|---|---|---|---|
+| measured | −0.51 | −1.04 | −1.57 | −2.08 | −2.53 | −2.93 | −3.36 | −4.09 | −4.89 |
+| −T/2 | −0.5 | −1 | −1.5 | −2 | −2.5 | −3 | −3.5 | −4.5 | −5.5 |
+| Theorem 5.3, −(κ*_T − 1) | −0.5 | −0.83 | −1.03 | −1.28 | −1.39 | −1.49 | −1.60 | −1.75 | −1.88 |
+
+For T = 1 the measured exponent matches Theorem 4.2. Up to T = 6 it matches T/2 to within 3 %. The sieve bounds, Theorem 5.2 and Theorem 5.3, are far from sharp for T ≥ 2.
+
+**Conjecture 5.4 (half-dimensional law).** For each fixed T, #{p ≤ N : d₄(p) ≥ T} ≍_T N/(log N)^{1+T/2}.
+
+*Heuristic.* Depth t fails only if no two divisors of p·x_t satisfy u ≡ −v (mod r_t). When x_t has many prime factors, their residues generate a subgroup G of (ℤ/r_t)^×, and failure requires −1 ∉ G. For k = 4 every r_t ≡ 3 (mod 4), so −1 is not a square mod r_t. The kernel of a quadratic character χ mod r_t with χ(−1) = −1 then has index 2 and avoids −1, and it is the largest subgroup that does. So the prime factors of x_t are confined to half of the classes, and each step is a half-dimensional sieve condition. The threshold law above is the special case r_t = q.
+
+*The same heuristic for other k (partial support only).* It predicts that a step with shift r costs (log N)^{−δ(r)}, where δ(r) = 1 − |G_max|/φ(r) and G_max is the largest subgroup of (ℤ/r)^× not containing −1. For instance δ = 1/2 when −1 is a non-square mod r, but δ(5) = δ(13) = 3/4 and δ(17) = 15/16. Exponents of the depth-0 exceptional set, fitted for p ≤ 2·10⁸ (`patterns_delta.py`):
+
+| k, class | r | δ(r) predicted | measured |
+|---|---|---|---|
+| 4, p ≡ 1 | 3 | 0.50 | 0.50 |
+| 8, p ≡ 3 | 5 | 0.75 | 0.74 |
+| 18, p ≡ 1 | 17 | 0.94 | 0.90 |
+| 8, p ≡ 1 | 7 | 0.50 | 0.60 |
+| 10, p ≡ 1 | 9 | 0.50 | 0.67 |
+| 6, p ≡ 1 | 5 | 0.75 | 0.86 |
+| 14, p ≡ 1 | 13 | 0.75 | 0.97 |
+
+The ordering is right: shifts with −1 a square mod r give steeper decay. Three cases agree closely. The others are off by up to 0.2, and the same r = 5 gives different values for k = 6 and k = 8, so at this height the exponent is not a function of r alone. A plausible reason is that the subgroup mechanism is asymptotic: it needs x to have many prime factors, while below 2·10⁸ a typical x has about log log N ≈ 3. We record the prediction as a heuristic, not a conjecture supported by the data.
+
 *Comparison.* Vaughan's theorem bounds the full exceptional set (d₄ = ∞) by N exp(−c(log N)^{2/3}). Theorem 5.2 is about *finite* depth. Its implied constant depends on T, so it does not yet bound the depth of every prime. A version uniform in T up to T ≈ (log N)^{θ} would be a genuinely new step toward Conjecture 5.1.
 
 **Consequence (heuristic).** The worst primes up to X behave like **pseudosquares**: primes that are residues modulo all small primes. Since a run of length ℓ has probability about 2^{−ℓ}, the maximal run among primes up to X is about log₂ X. Conjecture 5.1 then predicts max_{p≤X} d_4(p) = O(log X), consistent with the records 1, 2, 5, 7, 14 at p = 73, 1129, 1201, 21169, 118801. A proof of Conjecture 5.1 with any uniformity in T would give the Erdős–Straus conjecture for all p outside a set of density zero that is explicitly described by local data.
@@ -459,6 +501,7 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 
 **Proved, using standard sieve theorems as cited inputs.**
 * Primes of depth ≥ T are ≪_T N/(log N)^{κ_T} with κ_T → ∞ (Theorem 5.2).
+* A sharper exponent κ*_T = 3/2 + Σ_{1≤t<T} 2/φ(4t+3) (Theorem 5.3).
 * E_k(N) ≍ N/(log N)^{3/2} for k = 4, 5, 7 (Theorem 4.2).
 * Conjecture A holds unconditionally for k ∈ {4, 5, 7, 9}, and for 397 of the 840 hard classes with k ≤ 60 (Theorem 4.3, Corollary 4.4).
 
@@ -468,6 +511,8 @@ As far as the sources consulted say, 10¹⁰ is beyond Stewart's computational b
 * The class-level prediction is exact for 22 values of k.
 * An asymptotic E_k(N) ~ C_k · N/(log N)^{3/2}, beyond the order of magnitude proved in Theorem 4.2.
 * Local–global independence across depths (Conjecture 5.1).
+* The half-dimensional law #{p ≤ N : d₄(p) ≥ T} ≍_T N/(log N)^{1+T/2} (Conjecture 5.4; within 3 % for T ≤ 6 on all primes up to 10¹⁰).
+* The threshold law: the bias toward (p/q) = +1 switches on when the depth exceeds t_q (§5).
 
 **Next steps.**
 1. Cover the classes without an odd character, which needs a sieve of dimension at least 3/4 and a level of distribution beyond 1/2, or Dickson's conjecture itself.
