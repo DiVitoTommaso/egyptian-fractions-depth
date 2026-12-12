@@ -24,7 +24,7 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <li>After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are <strong>approximately independent</strong>. Without the conditioning they are correlated by a factor of up to 120.</li>
 <li>The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n &lt; 3·10⁴.</li>
 </ul>
-<p>Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
+<p>Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, Corollary 3.2 for every easy class with k ≤ 30, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.</p>
 <hr />
 <h2>1. Introduction</h2>
 <p>For k ≥ 4 and n &gt; k, consider</p>
@@ -70,6 +70,7 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <p><em>Machine-checked for every k: <code>shape_suff</code> (part 1) and <code>shape_nec</code> (part 2). The formal version has weaker hypotheses: part (2) needs only p prime, 0 &lt; r &lt; p, x = s·m with gcd(m, r) = 1, and m = 1 or prime; neither x &lt; p nor gcd(m, s) = 1 is used. <code>depth73</code> is an instance: d₄(73) ≥ 1.</em></p>
 <p>Only finitely many configurations matter. The exponent of each q ∈ S can be capped, because powers of q mod a are eventually periodic, and m only matters through its class mod 2r.</p>
 <p><strong>Corollary 3.2 (unconditional classification of easy classes).</strong> If no configuration with r ≡ −c (mod k) is failing, then <strong>every</strong> prime p ≡ c (mod k) with p &gt; 2k has depth 0.</p>
+<p><em>Kernel-checked for every k ≤ 30.</em> For each k from 5 to 30 and each easy class c, <code>Depth0_&lt;k&gt;.class&lt;c&gt;</code> states: for every n ≡ c (mod k) coprime to an explicit modulus M (at most 870), k/n = 1/((n + r)/k) + 1/y + 1/z, with the first denominator fixed to x₀. For a prime n this is depth 0. The proof is a depth-0 table along the class (<code>DepthZero.lean</code>: <code>chkS0</code>, <code>depth0_of_table</code>), whose entries are exactly the prime-shape pairs of Theorem 3.1(1). For every k ≤ 30 the classes whose table does not close with M ≤ 150 000 are exactly the hard classes predicted by Theorem 3.1 (<code>gendepth0.py</code>).</p>
 <p><strong>Corollary 3.3 (hard classes, assuming Dickson).</strong> Suppose the configuration (s, m₀) is failing. Assume Dickson's conjecture for the pair of linear forms (m, k·s·m − r), with m ≡ m₀ (mod 2r) and v_q(m) = 0 for q ∈ S. Then infinitely many primes in the class have positive depth.
 <em>Proof.</em> The pair is admissible. For a prime ℓ ∤ 2r, at most two residues of m mod ℓ are excluded, so one remains, and the case ℓ | k is automatic. Now apply Theorem 3.1(2). ∎</p>
 <p><strong>Corollary 3.4 (k = 5 and k = 7).</strong> For k ∈ {5, 7}, every prime p &gt; k with p ≢ 1 (mod k) has depth 0. <em>Machine-checked: <code>five_div_prime</code>, <code>seven_div_prime</code>.</em></p>
@@ -179,6 +180,31 @@ code{font-family:Consolas,monospace;font-size:.9em;background:#f5f5f5;padding:0 
 <td>30</td>
 <td>{1, 7, 11, 13, 17, 19, 23}</td>
 <td>identical</td>
+</tr>
+<tr>
+<td>25</td>
+<td>{1, 2, 3, 4, 6, 7, 9, 11, 13, 14, 16, 17, 18, 19, 21}</td>
+<td>not tested by brute force</td>
+</tr>
+<tr>
+<td>26</td>
+<td>{1, 3, 5, 7, 9, 11, 15, 19, 21}</td>
+<td>not tested by brute force</td>
+</tr>
+<tr>
+<td>27</td>
+<td>{1, 2, 4, 5, 7, 8, 10, 11, 14, 17, 19}</td>
+<td>not tested by brute force</td>
+</tr>
+<tr>
+<td>28</td>
+<td>{1, 3, 5, 9, 11, 13, 15, 17, 19, 23, 25}</td>
+<td>not tested by brute force</td>
+</tr>
+<tr>
+<td>29</td>
+<td>all classes except {14, 16, 19, 20, 23, 24, 26, 27, 28}</td>
+<td>not tested by brute force</td>
 </tr>
 </tbody>
 </table>

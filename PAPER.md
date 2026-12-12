@@ -28,7 +28,7 @@ We also report three further results:
 * After conditioning on the quadratic characters of p at a few small primes, the failures at successive depths are **approximately independent**. Without the conditioning they are correlated by a factor of up to 120.
 * The exceptional sets of Schinzel's problem are listed exhaustively for 4 ≤ k ≤ 24 and n < 3·10⁴.
 
-Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
+Formal verification in Lean 4 with Mathlib covers eight general theorems and certified finite results: Erdős–Straus for all n ≤ 10⁸ (hierarchical tables, §7.3), Sierpiński for all n ≤ 10¹⁰ (through a kernel-checked proof of Stewart's 1964 covering theorem mod 278460), 6/n and 7/n up to 10⁷, and exact Schinzel exceptional sets for k = 8, 9, 10, 11, 13 on [k + 1, 3000]. The general theorems are the shape criterion (Theorem 3.1) for every k, Corollary 3.2 for every easy class with k ≤ 30, both directions of Rav's criterion, the bridge lemma, the depth-0 theorems for k = 5 and k = 7, the exact depth-0 characterization for Erdős–Straus, a sharp form of Mordell's theorem (depth ≤ 1 outside the square classes mod 840), and the impossibility of 8/11 = 1/x + 1/y + 1/z. Exact Erdős–Straus depths were computed for all 4.55·10⁸ primes up to 10¹⁰; the maximum is 26.
 
 ---
 
@@ -95,6 +95,8 @@ Only finitely many configurations matter. The exponent of each q ∈ S can be ca
 
 **Corollary 3.2 (unconditional classification of easy classes).** If no configuration with r ≡ −c (mod k) is failing, then **every** prime p ≡ c (mod k) with p > 2k has depth 0.
 
+*Kernel-checked for every k ≤ 30.* For each k from 5 to 30 and each easy class c, `Depth0_<k>.class<c>` states: for every n ≡ c (mod k) coprime to an explicit modulus M (at most 870), k/n = 1/((n + r)/k) + 1/y + 1/z, with the first denominator fixed to x₀. For a prime n this is depth 0. The proof is a depth-0 table along the class (`DepthZero.lean`: `chkS0`, `depth0_of_table`), whose entries are exactly the prime-shape pairs of Theorem 3.1(1). For every k ≤ 30 the classes whose table does not close with M ≤ 150 000 are exactly the hard classes predicted by Theorem 3.1 (`gendepth0.py`).
+
 **Corollary 3.3 (hard classes, assuming Dickson).** Suppose the configuration (s, m₀) is failing. Assume Dickson's conjecture for the pair of linear forms (m, k·s·m − r), with m ≡ m₀ (mod 2r) and v_q(m) = 0 for q ∈ S. Then infinitely many primes in the class have positive depth.
 *Proof.* The pair is admissible. For a prime ℓ ∤ 2r, at most two residues of m mod ℓ are excluded, so one remains, and the case ℓ | k is automatic. Now apply Theorem 3.1(2). ∎
 
@@ -127,6 +129,11 @@ For example, for k = 7 and r = 5, the number x is even and x ≡ 3p (mod 5). The
 | 23 | all classes except {11, 15, 17, 19, 20, 21, 22} | identical |
 | 24 | {1, 5, 7, 11, 13, 17} | identical |
 | 30 | {1, 7, 11, 13, 17, 19, 23} | identical |
+| 25 | {1, 2, 3, 4, 6, 7, 9, 11, 13, 14, 16, 17, 18, 19, 21} | not tested by brute force |
+| 26 | {1, 3, 5, 7, 9, 11, 15, 19, 21} | not tested by brute force |
+| 27 | {1, 2, 4, 5, 7, 8, 10, 11, 14, 17, 19} | not tested by brute force |
+| 28 | {1, 3, 5, 9, 11, 13, 15, 17, 19, 23, 25} | not tested by brute force |
+| 29 | all classes except {14, 16, 19, 20, 23, 24, 26, 27, 28} | not tested by brute force |
 
 * Across all positive-depth primes there are **no violations** of Theorem 3.1(1).
 * For six failing configurations that were absent from the data (s ∈ {32, 64}, k ∈ {17, 23}), a direct search found prime pairs, for example k = 17, s = 64, m = 619, p = 673 457. Brute force confirms positive depth (1 to 3) in every case.

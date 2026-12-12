@@ -23,6 +23,7 @@ There are also **certified finite results**, checked by the Lean kernel from com
 - `ESHier.es_le_N`: **Erdős–Straus for every 2 ≤ n ≤ 10⁸**. Sub-tables refine Mordell's square classes mod 840 to the modulus 840·11·13·17, and 85 463 kernel-checked certificates cover the remaining 1745 classes (`Table2.lean`, `genhier.py`).
 - `ESBig.es_le_N`: Erdős–Straus for every 2 ≤ n ≤ 10⁷. The general theorem `mordell_sharp` covers every prime outside the 6 square classes mod 840; 71 429 kernel-checked certificates cover the rest.
 - `shape_suff`, `shape_nec`: **Theorem 3.1 (shape criterion) for every k**, with the instance `depth73` (d₄(73) ≥ 1).
+- `Depth0_<k>.class<c>` (k = 5…30): **Corollary 3.2 kernel-checked**. Every n in an easy class c mod k, coprime to a small modulus, has a representation with first denominator (n + r)/k, i.e. depth 0.
 - `Stewart.stewart`: **Stewart's theorem (1964), kernel-checked**. 5/n is representable for every n ≥ 2 with n mod 278460 ≠ 1, with linear and quadratic congruence templates.
 - `Stewart.sierpinski_le_N`: **Sierpiński for every 2 ≤ n ≤ 10¹⁰** (35 912 certificates for n ≡ 1 mod 278460).
 - `Tab5_2520.sharp`: 5/n is representable for every n coprime to 2520 with n mod 2520 ∉ {1, 1261}; it comes from a symbolic table checked by the kernel (`Table.lean`, sound for every k).
